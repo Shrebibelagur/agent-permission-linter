@@ -57,3 +57,31 @@ def exceeds_threshold(report: ScanReport, fail_on: str) -> bool:
         return False
     floor = SEVERITY_ORDER[Severity(fail_on)]
     return any(SEVERITY_ORDER[f.severity] >= floor for f in report.result.findings)
+
+_STRICT_BUMPS: dict[str, Severity] = {
+    "APL-002": Severity.HIGH,
+    "APL-005": Severity.MEDIUM,
+    "APL-006": Severity.HIGH,
+    "APL-007": Severity.HIGH,
+}
+
+_STRICT_REVIEW_CONFIDENCE = 0.80
+
+
+def apply_strict(report: ScanReport) -> ScanReport:
+    """Return a new ScanReport with --strict escalations applied."""
+    new_findings = []
+    for f in report.result.findings:
+        bumped = _STRICT_BUMPS.get(f.rule_id)
+        if f.status == "violation" and bumped is not None:
+            if SEVERITY_ORDER[bumped] > SEVERITY_ORDER[f.severity]:
+                new_findings.append(f.model_copy(update={"severity": bumped}))
+                continue
+        if f.status == "review_required" and f.confidence >= _STRICT_REVIEW_CONFIDENCE:
+            new_findings.append(
+                f.model_copy(update={"status": "violation", "severity": Severity.LOW})
+            )
+            continue
+        new_findings.append(f)
+    new_result = report.result.model_copy(update={"findings": new_findings})
+    return report.model_copy(update={"result": new_result})
