@@ -1,5 +1,8 @@
 # Agent Permission Linter (`apl`) — v0.1.0
 
+[![PyPI](https://img.shields.io/pypi/v/agent-permission-linter)](https://pypi.org/project/agent-permission-linter/)
+[![Python](https://img.shields.io/pypi/pyversions/agent-permission-linter)](https://pypi.org/project/agent-permission-linter/)
+
 _Early release (v0.1.0). Feedback welcome — open an issue or see [SECURITY.md](SECURITY.md) for private reports._
 
 Checks the configs and files you give it for AI agents that hold more power than their declared
