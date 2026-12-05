@@ -40,7 +40,13 @@ miss some secrets: see limits 5 to 7 and 10 in [docs/THREAT_MODEL.md](docs/THREA
 
 ### 1. Install
 
-Python 3.11 or later.
+Python 3.11 or later. To use the tool:
+
+```bash
+pip install agent-permission-linter
+```
+
+To run the demos below, which use the repo's test files, install from source instead:
 
 ```bash
 git clone https://github.com/Shrebibelagur/agent-permission-linter.git && cd agent-permission-linter
