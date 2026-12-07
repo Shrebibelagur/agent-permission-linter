@@ -8,7 +8,7 @@ from typer.testing import CliRunner
 from apl.cli import app
 from apl.report.common import FREE_TEXT_LIMIT
 
-NOTICE = "free-text fields are not masked: review before sharing"
+NOTICE = "data_classification labels are not masked: review before sharing"
 FORMATS = ["md", "json", "sarif"]
 
 
@@ -19,7 +19,7 @@ def scan(fix, *extra):
 
 
 def test_wording_names_the_field():
-    assert "justification text" in FREE_TEXT_LIMIT and "not masked" in FREE_TEXT_LIMIT
+    assert "data_classification" in FREE_TEXT_LIMIT and "not masked" in FREE_TEXT_LIMIT
 
 
 @pytest.mark.parametrize("fmt", FORMATS)
@@ -73,15 +73,17 @@ def test_no_limit_line_without_the_flag(fix, tmp_path, fmt):
     assert FREE_TEXT_LIMIT not in out.read_text(encoding="utf-8")
 
 
-def test_justification_really_does_reach_a_report(tmp_path):
-    """Pins why the limit exists: this free text prints as written."""
+def test_justification_is_scrubbed_under_anonymise(tmp_path):
+    """APL-010: justifications in agent.yaml do not reach the rendered report under --anonymise-names."""
     config, tools, agent = tmp_path / "c.json", tmp_path / "t.json", tmp_path / "a.yaml"
     config.write_text(json.dumps({"mcpServers": {"fs": {"command": "c"}}}), encoding="utf-8")
     tools.write_text(json.dumps({"fs": {"tools": [{"name": "delete_file"}]}}), encoding="utf-8")
     agent.write_text(
-        "name: a\npurpose: p\nservers:\n  - server: fs\n    required_capabilities: [read]\n"
+        "name: a\npurpose: Generate weekly release notes\nservers:\n  - server: fs\n    required_capabilities: [read]\n"
         "    justification: Reads the payroll team drive\n",
         encoding="utf-8",
     )
     args = ["scan", "-c", str(config), "-t", str(tools), "-a", str(agent), "--anonymise-names"]
-    assert "Reads the payroll team drive" in CliRunner().invoke(app, args).stdout
+    out = CliRunner().invoke(app, args).stdout
+    assert "Reads the payroll team drive" not in out
+    assert "[justification-redacted]" in out

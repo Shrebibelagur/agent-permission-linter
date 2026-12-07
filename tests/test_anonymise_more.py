@@ -153,7 +153,7 @@ def test_plain_command_word_is_not_replaced_elsewhere(tmp_path):
     assert pseudonym("server-name", "npx") in r.stdout
 
 
-NOTICE = "free-text fields are not masked: review before sharing"
+NOTICE = "data_classification labels are not masked: review before sharing"
 
 
 def test_inventory_notice_goes_to_stderr_under_the_flag(world):

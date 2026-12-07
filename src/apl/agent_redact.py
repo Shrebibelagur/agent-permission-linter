@@ -45,3 +45,28 @@ def anonymise_agent_spec(agent: AgentSpec | None) -> AgentSpec | None:
         }
 
     return agent.model_copy(update=updates)
+
+MIN_SCRUB_LENGTH = 8  # shorter values risk replacing unrelated characters or common words
+
+
+def anonymise_finding_text(text: str, original_agent: AgentSpec | None) -> str:
+    """Replace occurrences of the original agent's free-text values in a rendered string.
+
+    Rules bake the agent's purpose, owner and justifications into finding.fix text at
+    evaluation time. This scrubs those literal copies out before rendering. Strings
+    shorter than MIN_SCRUB_LENGTH are left alone to avoid corrupting unrelated text.
+    """
+    if original_agent is None:
+        return text
+    out = text
+    if original_agent.purpose and len(original_agent.purpose) >= MIN_SCRUB_LENGTH:
+        out = out.replace(original_agent.purpose, PURPOSE_REDACTED)
+    if original_agent.owner and len(original_agent.owner) >= MIN_SCRUB_LENGTH:
+        out = out.replace(original_agent.owner, OWNER_REDACTED)
+    for v in original_agent.justifications.values():
+        if v and len(v) >= MIN_SCRUB_LENGTH:
+            out = out.replace(v, JUSTIFICATION_REDACTED)
+    for srv in original_agent.servers:
+        if srv.justification and len(srv.justification) >= MIN_SCRUB_LENGTH:
+            out = out.replace(srv.justification, JUSTIFICATION_REDACTED)
+    return out
