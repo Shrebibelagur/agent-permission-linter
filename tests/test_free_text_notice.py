@@ -74,12 +74,16 @@ def test_no_limit_line_without_the_flag(fix, tmp_path, fmt):
 
 
 def test_justification_is_scrubbed_under_anonymise(tmp_path):
-    """APL-010: justifications in agent.yaml do not reach the rendered report under --anonymise-names."""
+    """APL-010: justifications in agent.yaml are scrubbed under --anonymise-names."""
     config, tools, agent = tmp_path / "c.json", tmp_path / "t.json", tmp_path / "a.yaml"
     config.write_text(json.dumps({"mcpServers": {"fs": {"command": "c"}}}), encoding="utf-8")
     tools.write_text(json.dumps({"fs": {"tools": [{"name": "delete_file"}]}}), encoding="utf-8")
     agent.write_text(
-        "name: a\npurpose: Generate weekly release notes\nservers:\n  - server: fs\n    required_capabilities: [read]\n"
+        "name: a\n"
+        "purpose: Generate weekly release notes\n"
+        "servers:\n"
+        "  - server: fs\n"
+        "    required_capabilities: [read]\n"
         "    justification: Reads the payroll team drive\n",
         encoding="utf-8",
     )

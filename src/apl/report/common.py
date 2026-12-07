@@ -5,11 +5,11 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from apl import idmask
+from apl.agent_redact import anonymise_agent_spec
 from apl.models import Evidence, Inventory, Severity
 from apl.redact import REDACTED
 from apl.rules.base import is_uncertain
 from apl.scan import SEVERITY_ORDER, ScanReport
-from apl.agent_redact import anonymise_agent_spec
 
 # Shown in every report. Kept short; details live in docs/ASSUMPTIONS.md.
 STANDING_LIMITS = [
