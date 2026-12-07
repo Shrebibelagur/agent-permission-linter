@@ -182,11 +182,11 @@ MUTANTS = (
         '    return hmac.new(_key(), value.strip().lower().encode(), hashlib.sha256).hexdigest()\n',
         '    return hashlib.sha256(value.strip().lower().encode()).hexdigest()\n',
     ),
-    Mutant(
+        Mutant(
         'names not masked before render',
         'src/apl/report/__init__.py',
-        '    report = report.model_copy(update={"inventory": anonymised(report.inventory)})\n',
-        '',
+        '    new_inv = anonymised(report.inventory)\n',
+        '    new_inv = report.inventory\n',
     ),
     Mutant(
         'names not masked in findings',

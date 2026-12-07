@@ -49,7 +49,7 @@ _ENTRA_NOTICE = (
 
 
 _SHOW_URLS_HELP = "Print full URLs (local debugging only). Userinfo and query stay removed."
-_FREE_TEXT_NOTICE = "free-text fields are not masked: review before sharing"
+_FREE_TEXT_NOTICE = "data_classification labels are not masked: review before sharing"
 _SHOW_IDS_HELP = "Print real Entra ids (local debugging only). Secrets stay redacted."
 _ANONYMISE_HELP = (
     "Replace Entra display names and server, agent and owner names with pseudonyms, and inventory "

@@ -5,6 +5,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from apl import idmask
+from apl.agent_redact import anonymise_agent_spec
 from apl.models import Evidence, Inventory, Severity
 from apl.redact import REDACTED
 from apl.rules.base import is_uncertain
@@ -20,7 +21,7 @@ STANDING_LIMITS = [
 ]
 REAL_IDS_WARNING = "WARNING: this report contains real identifiers"
 REAL_URLS_WARNING = "WARNING: this report contains full URLs"
-FREE_TEXT_LIMIT = "Free-text fields (justification text) are not masked: review before sharing."
+FREE_TEXT_LIMIT = "The data_classification field is not masked: review before sharing."
 ENTRA_LIMITS = {
     "mock": "Entra data came from saved fixtures (--entra-mock), not a real tenant.",
     "live": "Entra data was read from Microsoft Graph during this scan (GET only).",
@@ -61,6 +62,8 @@ def anonymised(inv: Inventory) -> Inventory:
     copy = inv.model_copy(deep=True)
     copy.warnings = [idmask.mask_names(w) for w in copy.warnings]
     if copy.agent:
+        if idmask.anonymising_names():
+            copy.agent = anonymise_agent_spec(copy.agent)
         copy.agent.name = idmask.mask_names(copy.agent.name)
     for srv in copy.servers:
         srv.name = idmask.mask_names(srv.name)
