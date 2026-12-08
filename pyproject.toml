@@ -43,7 +43,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5"]
+dev = ["pytest>=8", "ruff>=0.5", "cyclonedx-bom>=4.5"]
 
 [project.urls]
 Homepage = "https://github.com/Shrebibelagur/agent-permission-linter"

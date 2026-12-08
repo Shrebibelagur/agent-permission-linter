@@ -27,6 +27,17 @@ There is no bug bounty. We aim to acknowledge a report within 7 days.
 | 0.1.x | yes |
 | older | no |
 
+## Supply chain
+
+Every tagged release publishes a CycloneDX SBOM as a GitHub Release asset (`sbom.json`). It lists the Python packages and versions `apl` depends on, so your vulnerability scanners can tell in minutes whether a new CVE in any of those libraries affects you. Generated from the exact environment that ran the release workflow; the format is CycloneDX 1.5+.
+
+To build an SBOM locally for an untagged build:
+
+```
+pip install -e ".[dev]"
+cyclonedx-py environment --output-file sbom.json
+```
+
 ## Scope
 
 In scope: anything that breaks a promise below.
