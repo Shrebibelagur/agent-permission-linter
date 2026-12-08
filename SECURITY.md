@@ -29,9 +29,28 @@ There is no bug bounty. We aim to acknowledge a report within 7 days.
 
 ## Supply chain
 
-Every tagged release publishes a CycloneDX SBOM as a GitHub Release asset (`sbom.json`). It lists the Python packages and versions `apl` depends on, so your vulnerability scanners can tell in minutes whether a new CVE in any of those libraries affects you. Generated from the exact environment that ran the release workflow; the format is CycloneDX 1.5+.
+Every tagged release publishes the following as GitHub Release assets:
 
-To build an SBOM locally for an untagged build:
+- **Wheels and sdist** (`.whl`, `.tar.gz`) — the actual Python distributions.
+- **Sigstore bundles** (`.sigstore.json`) — cryptographic signatures proving each wheel and sdist was built by this repository's release workflow on GitHub.
+- **CycloneDX SBOM** (`sbom.json`) — a list of the Python packages and versions `apl` depends on.
+
+### Verifying a downloaded release
+
+Install Sigstore and verify a downloaded wheel against its bundle:
+
+```
+pip install sigstore
+python -m sigstore verify github \
+  --cert-identity https://github.com/Shrebibelagur/agent-permission-linter/.github/workflows/release.yml@refs/tags/vX.Y.Z \
+  --cert-oidc-issuer https://token.actions.githubusercontent.com \
+  --bundle agent_permission_linter-X.Y.Z-py3-none-any.whl.sigstore.json \
+  agent_permission_linter-X.Y.Z-py3-none-any.whl
+```
+
+If the command exits 0, the wheel was published by this repository's release workflow at the stated tag. If it exits non-zero, do not install.
+
+### Building an SBOM locally
 
 ```
 pip install -e ".[dev]"
