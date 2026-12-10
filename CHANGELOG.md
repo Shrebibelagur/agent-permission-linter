@@ -4,6 +4,21 @@ All notable changes are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.0 - 2026-12-10
+
+### Added
+- `--strict` flag on `apl scan` to escalate borderline findings (APL-002/005/006/007 severity bumps + review_required at confidence ≥ 0.80 promoted to low violations). See `docs/strict.md`.
+- User-supplied agent.yaml free-text fields (`purpose`, `owner`, `justifications`, `ServerPurpose.justification`) are redacted in rendered reports under `--anonymise-names`.
+- CycloneDX 1.6 SBOM attached to every tagged GitHub Release as `sbom.json`.
+- Sigstore keyless signing of wheels and sdist, with `.sigstore.json` bundles attached to the GitHub Release. See `SECURITY.md` for the verification recipe.
+
+### Changed
+- Narrowed the free-text warning in reports: only `data_classification` is still unmasked under `--anonymise-names`.
+
+### Developer
+- New release workflow (`.github/workflows/release.yml`) runs on `v*` tags: builds, SBOM, Sigstore, release assets.
+- Added `cyclonedx-bom` to dev dependencies.
+
 ## 0.1.0 - 2026-11-13
 
 First release. Read-only: no `apply` command, no writes to Entra, no connection to MCP servers.
