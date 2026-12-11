@@ -35,6 +35,8 @@ Every tagged release publishes the following as GitHub Release assets:
 - **Sigstore bundles** (`.sigstore.json`) — cryptographic signatures proving each wheel and sdist was built by this repository's release workflow on GitHub.
 - **CycloneDX SBOM** (`sbom.json`) — a list of the Python packages and versions `apl` depends on.
 
+Releases to PyPI use GitHub OIDC via [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/) — no long-lived API token is stored anywhere. The upload is cryptographically bound to this repository's release workflow.
+
 ### Verifying a downloaded release
 
 Install Sigstore and verify a downloaded wheel against its bundle:
