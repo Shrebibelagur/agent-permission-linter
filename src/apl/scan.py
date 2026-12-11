@@ -14,6 +14,7 @@ from apl.collectors.link import link_entra, linkable_app_ids
 from apl.inventory import build_inventory
 from apl.models import Inventory, RuleResult, Severity
 from apl.rules import run_rules
+from apl.delta import Delta
 
 SEVERITY_ORDER: dict[Severity, int] = {
     Severity.INFO: 0,
@@ -27,6 +28,7 @@ SEVERITY_ORDER: dict[Severity, int] = {
 class ScanReport(BaseModel):
     inventory: Inventory
     result: RuleResult
+    delta: Delta | None = None
 
     def sorted_findings(self):
         return sorted(
@@ -85,3 +87,42 @@ def apply_strict(report: ScanReport) -> ScanReport:
         new_findings.append(f)
     new_result = report.result.model_copy(update={"findings": new_findings})
     return report.model_copy(update={"result": new_result})
+
+class BaselineError(ValueError):
+    """The --compare-against file could not be used as a baseline."""
+
+
+def load_baseline(path: Path) -> ScanReport:
+    """Load a prior apl JSON report. We only need the findings' IDs for delta matching;
+    the rest of the baseline (inventory, limits) is ignored."""
+    import json
+    from datetime import UTC, datetime
+
+    from apl.models import Finding, Inventory, RuleResult
+
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        raise BaselineError(f"baseline not found: {path}") from None
+    except OSError as e:
+        raise BaselineError(f"cannot read baseline {path}: {e.strerror}") from None
+
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as e:
+        raise BaselineError(f"baseline is not valid JSON: {path}: {e.msg}") from None
+
+    if "findings" not in data or not isinstance(data["findings"], list):
+        raise BaselineError(f"baseline has no findings list: {path}")
+
+    try:
+        findings = [Finding.model_validate(f) for f in data["findings"]]
+    except Exception as e:
+        raise BaselineError(
+            f"baseline findings could not be parsed: {path}: {type(e).__name__}"
+        ) from None
+
+    return ScanReport(
+        inventory=Inventory(generated_at=datetime.now(UTC)),
+        result=RuleResult(findings=findings),
+    )

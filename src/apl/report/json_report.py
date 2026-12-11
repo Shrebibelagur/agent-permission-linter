@@ -55,6 +55,8 @@ def build_json(report: ScanReport) -> dict:
         ],
         "limits": collect_limits(report).model_dump(mode="json"),
     }
+    if report.delta is not None:
+        data["delta"] = report.delta.model_dump(mode="json")
     if idmask.showing_ids():
         data["contains_real_ids"] = True  # absent otherwise; adding a key is minor (R10)
     if showing_urls():

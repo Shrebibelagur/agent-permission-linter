@@ -7,9 +7,12 @@ run. Zero infrastructure: just a file.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from pydantic import BaseModel, Field
 
-from apl.scan import ScanReport
+if TYPE_CHECKING:
+    from apl.scan import ScanReport
 
 
 class Delta(BaseModel):
