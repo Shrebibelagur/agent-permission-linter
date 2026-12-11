@@ -205,18 +205,31 @@ def scan(
     anonymise_names: Annotated[
         bool, typer.Option("--anonymise-names", help=_ANONYMISE_HELP)
     ] = False,
-        show_urls: Annotated[bool, typer.Option("--show-urls", help=_SHOW_URLS_HELP)] = False,
+    show_urls: Annotated[bool, typer.Option("--show-urls", help=_SHOW_URLS_HELP)] = False,
     strict: Annotated[
         bool,
         typer.Option("--strict", help="Escalate borderline findings (see docs/strict.md)"),
     ] = False,
+    compare_against: Annotated[
+        Path | None,
+        typer.Option(
+            "--compare-against",
+            help="Path to a previous JSON report; emit a delta against it",
+        ),
+    ] = None,
 ) -> None:
     """Inventory + rules, then a report. Exit 0 ok, 1 findings at/above --fail-on, 2 error."""
     with _scrubbed(show_ids, anonymise_names, show_urls):
-        _run_scan(config, agent, tools, fmt, out, fail_on, connect, entra, entra_mock, strict)
-def _run_scan(config, agent, tools, fmt, out, fail_on, connect, entra, entra_mock, strict) -> None:
+        _run_scan(
+            config, agent, tools, fmt, out, fail_on, connect, entra, entra_mock, strict,
+            compare_against,
+        )
 
 
+def _run_scan(
+    config, agent, tools, fmt, out, fail_on, connect, entra, entra_mock, strict,
+    compare_against,
+) -> None:
     from apl.scan import exceeds_threshold, run_scan
 
     if connect:
@@ -236,6 +249,15 @@ def _run_scan(config, agent, tools, fmt, out, fail_on, connect, entra, entra_moc
         if strict:
             from apl.scan import apply_strict
             report = apply_strict(report)
+        if compare_against is not None:
+            from apl.delta import compute_delta
+            from apl.scan import BaselineError, load_baseline
+            try:
+                baseline = load_baseline(compare_against)
+            except BaselineError as e:
+                _say(f"error: {e}", "red")
+                raise typer.Exit(2) from None
+            report = report.model_copy(update={"delta": compute_delta(report, baseline)})
         text = render(report, fmt)
     except (ConfigParseError, EntraError, SaltError) as e:
         _say(f"error: {e}", "red")
