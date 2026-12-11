@@ -42,6 +42,25 @@ def render_markdown(report: ScanReport) -> str:
         f"- **apl version:** {__version__}",
         f"- **Servers scanned:** {len(inv.servers)}",
         "",
+    ]
+    if report.delta is not None:
+        out += [
+            "## Changes since last scan",
+            "",
+            f"- **{len(report.delta.new)} new**, "
+            f"**{len(report.delta.resolved)} resolved**, "
+            f"{len(report.delta.unchanged)} unchanged",
+            "",
+        ]
+        if report.delta.new:
+            out += ["**New findings:**", ""]
+            out += [f"- {_code(fid)}" for fid in report.delta.new]
+            out.append("")
+        if report.delta.resolved:
+            out += ["**Resolved findings:**", ""]
+            out += [f"- {_code(fid)}" for fid in report.delta.resolved]
+            out.append("")
+    out += [
         "## Summary",
         "",
         "| Severity | Violations | Review required |",

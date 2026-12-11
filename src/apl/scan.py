@@ -11,10 +11,10 @@ from pydantic import BaseModel
 
 from apl.collectors.entra import EntraSnapshot
 from apl.collectors.link import link_entra, linkable_app_ids
+from apl.delta import Delta
 from apl.inventory import build_inventory
 from apl.models import Inventory, RuleResult, Severity
 from apl.rules import run_rules
-from apl.delta import Delta
 
 SEVERITY_ORDER: dict[Severity, int] = {
     Severity.INFO: 0,
