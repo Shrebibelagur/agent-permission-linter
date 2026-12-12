@@ -38,4 +38,59 @@ Tools: mcp-audit-scanner 0.26.0 (static config scan), Cisco MCP Scanner 4.8.7 (s
 3. Check for npx -y and unpinned package versions.
 
 
+---
+
+## 2026-12-12 landscape update
+
+Since the Nov 4 draft the landscape has shifted. New OSS entrants and significant moves from commercial vendors change apl's positioning. This section captures what's changed, not a fresh benchmark.
+
+### New OSS competitors on PyPI
+
+**`mcp-permission-audit`** (v1.14.0 at time of writing) and **`mcp-audits`** (v3.0.0) — appear to share a codebase (identical CLI, same `mcp_audit` module). Apache 2.0, signed via PyPI Trusted Publishing, actively released.
+
+Features that overlap with apl:
+- Static config review (`check`), JSON and SARIF output
+- Baseline + drift detection (`pin`) — equivalent to apl's `--compare-against`
+- Watch mode (`watch`) — on-config-change rescanning (apl has none)
+- Fix preview (`fix`) — proposes two canned config edits (apl is read-only by design)
+- Runs as an MCP server itself (`serve`) — interesting positioning (apl does not)
+
+Features apl has that they don't:
+- **Entra integration** — they're MCP-config-only; no Graph API, no service principal inventory, no scope/capability analysis against granted permissions. This is apl's clearest differentiator.
+- `agent.yaml` purpose-based analysis
+- Redaction (`--anonymise-names`, `--show-ids` / `--show-urls` gating, secret scrubbing)
+- Multi-rule output (APL-001 to APL-010) vs. their composite risk score
+
+**Compatibility finding:** both tools **crash on Windows** with `AttributeError: module 'os' has no attribute 'O_NONBLOCK'` during `check` and `demo`. The code path (`review_discovery._read_bounded`) uses `os.O_NONBLOCK`, which does not exist on Windows. Enterprise security tooling that doesn't run on Windows is disqualified for most corporate buyers. apl runs on Linux, macOS and Windows.
+
+**`saagpatel/mcpaudit`** (GitHub) — permission enumeration across 13 categories, watch mode, injection detection. Similar scope to the above. Not tested here.
+
+### Research
+
+A recent arXiv paper (2603.21641, "Auditing MCP Servers for Over-Privileged Tool Capabilities") describes a static-analysis pipeline using TOML rulebooks on Python source and MCP metadata. Same thesis as apl, academic framing. Cited as prior-art validation of the problem, not a product.
+
+### Commercial moves
+
+- **Microsoft Entra Dynamic permissions** (Preview, Nov 2026) — Microsoft's native agent over-permission detection. First supported target is Snowflake. Entra-portal only; no CLI, no CI story. Expected GA in 6-12 months.
+- **Okta AI Agent OAuth Grant with Privileged Scopes** — built-in detection for over-privileged OAuth grants to AI agents. Okta-ecosystem only.
+- **BeyondTrust NHI Governance** (GA, Fall 2026) — full NHI governance platform.
+- **Veza NHI Security** — identity-graph-based NHI visibility.
+- NHI market consolidation: Cisco/Astrix (~$400M), Cyera/Oasis (~$1B), SailPoint/Entro (~$200M), Snowflake/Natoma, 1Password/Apono, Okta/Permiso (Dec 2026).
+
+### Standards
+
+The **Workload Authorization Grant (WAG)**, co-authored by Anthropic, Okta, OpenAI, Ping Identity and Defakto, is in IETF adoption call (Nov 30 → Dec 21, 2026). WAG replaces shared agent API keys with short-lived per-agent credentials. 100+ organisations have adopted; Datadog and PostHog support it in their MCP servers; CVS Health uses it in production.
+
+WAG and apl address different ends of the same problem. WAG is how agents *should* authenticate going forward. apl audits what's *already* deployed. Expect a future apl rule to flag agents that could migrate to WAG but still use static credentials (roadmap, not yet implemented).
+
+### Updated positioning for apl
+
+Three defensible edges, in rough order of importance:
+
+1. **Cross-source audit** — MCP configs + Entra + agent.yaml together. Microsoft's Dynamic permissions audits Entra. The mcp-permission-audit family audits MCP configs. apl is the only tool joining both and judging capabilities against the declared agent purpose.
+2. **CI-native, open-source, read-only** — Microsoft's tool lives in the admin portal; commercial NHI platforms are gated. apl generates SARIF, exits with CI codes, is Apache 2.0, reads only (never writes to Entra, never launches MCP servers).
+3. **Multi-platform** — runs on Linux, macOS and Windows. Primary OSS competitor currently doesn't.
+
+"First and only" is no longer accurate framing. "The Entra-aware agent permission auditor" is.
+
 
