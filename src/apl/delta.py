@@ -46,3 +46,25 @@ def compute_delta(current: ScanReport, baseline: ScanReport) -> Delta:
         resolved=sorted(baseline_ids - current_ids),
         unchanged=sorted(current_ids & baseline_ids),
     )
+
+def exceeds_new_threshold(report, fail_on: str) -> bool:
+    """True if any finding in report.delta.new is at or above `fail_on` severity.
+
+    Returns False when:
+      - fail_on is 'none'
+      - report.delta is None (no baseline was supplied)
+      - delta.new is empty
+    """
+    if fail_on == "none":
+        return False
+    if report.delta is None:
+        return False
+    from apl.models import Severity
+    from apl.scan import SEVERITY_ORDER
+
+    floor = SEVERITY_ORDER[Severity(fail_on)]
+    new_ids = set(report.delta.new)
+    return any(
+        f.id in new_ids and SEVERITY_ORDER[f.severity] >= floor
+        for f in report.result.findings
+    )

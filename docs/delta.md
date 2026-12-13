@@ -26,12 +26,14 @@ If `apl` ever changes how `Finding.id` is computed, baselines from older version
 # Week 1: capture the baseline
 apl scan -c mcp.json -a agent.yaml -t tools.json --format json --out week1.json
 
-# Week 2: compare against it
+# Week 2: compare against it, see what changed
 apl scan -c mcp.json -a agent.yaml -t tools.json --compare-against week1.json
 
-# In CI, you might also fail on new findings by combining --compare-against with
-# standard --fail-on (today --fail-on is applied to the full current scan,
-# not the delta; see "Roadmap" below).
+# In CI: only fail the build when the current scan introduces a NEW finding
+# at medium or above. Pre-existing findings are visible in the report but
+# don't block the build.
+apl scan -c mcp.json -a agent.yaml -t tools.json \
+  --compare-against week1.json --fail-on-new medium
 ```
 
 ## Output
@@ -51,4 +53,4 @@ apl scan -c mcp.json -a agent.yaml -t tools.json --compare-against week1.json
 
 ## Roadmap
 
-- `--fail-on-new
+- `--fail-on-new <severity>` — exit 1 only when a *new* finding is at or above `<severity>`. Currently `--fail-on` applies to the whole current scan.
