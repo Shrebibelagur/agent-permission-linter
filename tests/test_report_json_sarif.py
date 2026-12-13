@@ -58,7 +58,7 @@ def test_sarif_structure(fix):
     assert levels["filesystem/write_file"] == "warning"
     assert levels["graph/frobnicate"] == "note"  # review_required
     notes = run["invocations"][0]["toolExecutionNotifications"]
-    assert len(notes) == 9 and all("not evaluated" in n["message"]["text"] for n in notes)
+    assert len(notes) == 10 and all("not evaluated" in n["message"]["text"] for n in notes)
 
 
 def test_sarif_mappings_are_labelled(fix):
@@ -74,7 +74,7 @@ def _clean(fix):
 
 def test_json_evaluated_and_skipped_counts(fix):
     s = json.loads(render_json(dirty(fix)))["summary"]
-    assert (s["evaluated"], s["skipped"], s["outcome"], s["message"]) == (3, 9, "findings", None)
+    assert (s["evaluated"], s["skipped"], s["outcome"], s["message"]) == (3, 10, "findings", None)
     s = json.loads(render_json(_clean(fix)))["summary"]
     assert (s["evaluated"], s["skipped"], s["outcome"]) == (3, 3, "no_findings")
     assert s["message"] == "No findings among the 3 checks that ran (3 not evaluated)."

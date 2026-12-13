@@ -16,7 +16,7 @@
 | info | 0 | 0 |
 | **total** | **9** | **0** |
 
-Checks: 33 evaluated, 17 not evaluated; see [Not evaluated](#not-evaluated).
+Checks: 41 evaluated, 17 not evaluated; see [Not evaluated](#not-evaluated).
 
 ## Findings
 

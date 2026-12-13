@@ -11,6 +11,7 @@ from apl.rules import (
     apl006_unjustified_permission,
     apl007_exceeds_purpose,
     apl010_no_approval_gate,
+    apl013_unreviewed_admin_consent,
 )
 
 RULES = [
@@ -21,6 +22,7 @@ RULES = [
     apl006_unjustified_permission,
     apl007_exceeds_purpose,
     apl010_no_approval_gate,
+    apl013_unreviewed_admin_consent,
 ]
 
 
