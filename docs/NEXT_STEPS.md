@@ -39,3 +39,9 @@ To resume: cd to the project folder, activate .venv, git pull, then run claude.
 21. Private vulnerability reporting enabled on repo. Done 2026-11-16.
 22. Vulnerability disclosure process in SECURITY.md (response SLA, PGP key, acknowledgements). 0.2.0.
 23. Third-party security audit. 1.0+ territory.
+
+
+## v0.4.0 candidates (added during v0.3.0 development)
+
+24. User-configurable high-impact admin-consent scopes for APL-013. Likely `.apl/scopes.yaml` with a `high_impact_admin_consent:` list that augments the built-in list; also allows users to add tenant-defined custom scopes (e.g. `MyApp.Admin.All`). (from 2026-12-13 session)
+25. Custom scope support for other rules (APL-006 justifications already supports this; APL-013 needs equivalent). (from 2026-12-13 session)
