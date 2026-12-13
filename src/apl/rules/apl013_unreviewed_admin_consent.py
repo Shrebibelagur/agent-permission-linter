@@ -36,6 +36,7 @@ RULE_ID = "APL-013"
 # are intentional configuration choices that don't need recurring review on well-managed apps.
 # Write/send/full-control permissions always deserve periodic re-justification.
 _HIGH_IMPACT_PREFIXES = (
+    # Data write permissions
     "Mail.ReadWrite",
     "Mail.Send",
     "Files.ReadWrite",
@@ -50,6 +51,15 @@ _HIGH_IMPACT_PREFIXES = (
     "ChannelMessage.Send",
     "Chat.ReadWrite",
     "TeamMember.ReadWrite",
+    # Tier 1: tenant-governance permissions. Admin consent on any of these effectively
+    # gives the grantee a privilege-escalation path across the whole tenant.
+    "Application.ReadWrite",
+    "AppRoleAssignment.ReadWrite",
+    "RoleManagement.ReadWrite",
+    "DelegatedPermissionGrant.ReadWrite",
+    "OAuth2PermissionGrant.ReadWrite",
+    "Policy.ReadWrite",
+    "Domain.ReadWrite",
 )
 
 

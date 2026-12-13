@@ -88,3 +88,14 @@ def test_lists_all_matching_write_scopes():
     assert "Mail.ReadWrite" in granted
     assert "Files.ReadWrite.All" in granted
     assert "Mail.Read (admin" not in granted
+
+def test_fires_on_role_management_readwrite():
+    app = _app(["RoleManagement.ReadWrite.Directory"])
+    result = rule.check(_inv(_server(apps=[app])))
+    assert len(result.findings) == 1
+
+
+def test_fires_on_application_readwrite():
+    app = _app(["Application.ReadWrite.All"])
+    result = rule.check(_inv(_server(apps=[app])))
+    assert len(result.findings) == 1
