@@ -217,18 +217,26 @@ def scan(
             help="Path to a previous JSON report; emit a delta against it",
         ),
     ] = None,
+    fail_on_new: Annotated[
+        FailOn,
+        typer.Option(
+            "--fail-on-new",
+            help="Exit 1 only if a NEW finding is at/above this severity "
+            "(requires --compare-against)",
+        ),
+    ] = FailOn.none,
 ) -> None:
     """Inventory + rules, then a report. Exit 0 ok, 1 findings at/above --fail-on, 2 error."""
     with _scrubbed(show_ids, anonymise_names, show_urls):
         _run_scan(
             config, agent, tools, fmt, out, fail_on, connect, entra, entra_mock, strict,
-            compare_against,
+            compare_against, fail_on_new,
         )
 
 
 def _run_scan(
     config, agent, tools, fmt, out, fail_on, connect, entra, entra_mock, strict,
-    compare_against,
+    compare_against, fail_on_new,
 ) -> None:
     from apl.scan import exceeds_threshold, run_scan
 
@@ -275,6 +283,13 @@ def _run_scan(
             _say(f"error: cannot write {out}: {e.strerror}", "red")
             raise typer.Exit(2) from None
         _say(f"report written to {out}")
+    if fail_on_new != FailOn.none:
+        if compare_against is None:
+            _say("error: --fail-on-new requires --compare-against", "red")
+            raise typer.Exit(2)
+        from apl.delta import exceeds_new_threshold
+        if exceeds_new_threshold(report, fail_on_new.value):
+            raise typer.Exit(1)
     if exceeds_threshold(report, fail_on.value):
         raise typer.Exit(1)
 
