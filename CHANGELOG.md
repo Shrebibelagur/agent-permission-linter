@@ -4,13 +4,20 @@ All notable changes are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.2.0 - 2026-12-10
+## 0.3.0 - 2026-12-14
 
 ### Added
-- `--strict` flag on `apl scan` to escalate borderline findings (APL-002/005/006/007 severity bumps + review_required at confidence ≥ 0.80 promoted to low violations). See `docs/strict.md`.
-- User-supplied agent.yaml free-text fields (`purpose`, `owner`, `justifications`, `ServerPurpose.justification`) are redacted in rendered reports under `--anonymise-names`.
-- CycloneDX 1.6 SBOM attached to every tagged GitHub Release as `sbom.json`.
-- Sigstore keyless signing of wheels and sdist, with `.sigstore.json` bundles attached to the GitHub Release. See `SECURITY.md` for the verification recipe.
+- Delta reports (`--compare-against <previous.json>`): compare the current scan against a prior JSON report and emit a `new` / `resolved` / `unchanged` breakdown. Markdown and JSON renderers. See `docs/delta.md`.
+- `--fail-on-new <severity>`: in CI, fail the build only when a *new* finding is at or above `<severity>`, as judged against `--compare-against`. Pre-existing findings don't block the build. Requires `--compare-against`.
+- APL-013 (new rule): admin-consented write-level Microsoft Graph permissions need periodic review. Flags `delegated_all_principals` entries matching write-level prefixes across Mail, Files, Directory, Group, User, Calendars, Sites, Contacts, ChannelMessage, Chat, TeamMember namespaces, and tenant-governance namespaces (Application, AppRoleAssignment, RoleManagement, DelegatedPermissionGrant, OAuth2PermissionGrant, Policy, Domain). Severity medium.
+- `docs/competitor-teardown.md` 2026-12-12 update: OSS and commercial landscape shift (mcp-permission-audit/mcp-audits, mcp-triage, Microsoft Entra Dynamic permissions, Okta XAA, NHI market consolidation, WAG spec).
+- PyPI Trusted Publishing on the release workflow — no stored API token.
+
+### Developer
+- `src/apl/delta.py` (new): `Delta` model, `compute_delta()`, `exceeds_new_threshold()`.
+- `src/apl/rules/apl013_unreviewed_admin_consent.py` (new): APL-013 rule module.
+- `docs/APL-delta-scope.md` (new): delta reports design doc.
+- 1033 tests, 1 skipped.
 
 ### Changed
 - Narrowed the free-text warning in reports: only `data_classification` is still unmasked under `--anonymise-names`.
