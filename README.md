@@ -6,6 +6,7 @@
 [![Sigstore signed](https://img.shields.io/badge/Sigstore-signed-green?logo=sigstore)](SECURITY.md#supply-chain)
 [![SBOM](https://img.shields.io/badge/SBOM-CycloneDX%201.6-orange)](SECURITY.md#supply-chain)
 [![CI](https://img.shields.io/github/actions/workflow/status/Shrebibelagur/agent-permission-linter/ci.yml?branch=main)](https://github.com/Shrebibelagur/agent-permission-linter/actions)
+[![Downloads](https://static.pepy.tech/badge/agent-permission-linter)](https://pepy.tech/project/agent-permission-linter)
 
 _Early release (v0.3.0). Feedback welcome — open an issue, see [SECURITY.md](SECURITY.md) for private reports and supply-chain (SBOM + Sigstore) info, [docs/ci-integration.md](docs/ci-integration.md) for GitHub Actions / Azure DevOps / Jenkins recipes, or [docs/delta.md](docs/delta.md) for `--compare-against` and `--fail-on-new` (what changed since last scan, and how to gate CI on new findings only)._
 
