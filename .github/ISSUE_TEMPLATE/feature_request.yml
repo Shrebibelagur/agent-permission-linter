@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest a new rule, flag, output format, or behaviour.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: One or two sentences on what's hard today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed feature
+      description: What you'd like apl to do, roughly.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
+      description: Existing apl flags, other tools, manual workarounds.
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Rough scope
+      options:
+        - A new detection rule (APL-0XX)
+        - A new CLI flag or behaviour
+        - A new output format
+        - Entra data model changes
+        - Documentation
+        - Other
+    validations:
+      required: true

@@ -2,8 +2,12 @@
 
 [![PyPI](https://img.shields.io/pypi/v/agent-permission-linter)](https://pypi.org/project/agent-permission-linter/)
 [![Python](https://img.shields.io/pypi/pyversions/agent-permission-linter)](https://pypi.org/project/agent-permission-linter/)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![Sigstore signed](https://img.shields.io/badge/Sigstore-signed-green?logo=sigstore)](SECURITY.md#supply-chain)
+[![SBOM](https://img.shields.io/badge/SBOM-CycloneDX%201.6-orange)](SECURITY.md#supply-chain)
+[![CI](https://img.shields.io/github/actions/workflow/status/Shrebibelagur/agent-permission-linter/ci.yml?branch=main)](https://github.com/Shrebibelagur/agent-permission-linter/actions)
 
-_Early release (v0.2.0). Feedback welcome — open an issue, see [SECURITY.md](SECURITY.md) for private reports and supply-chain (SBOM) info, [docs/ci-integration.md](docs/ci-integration.md) for GitHub Actions / Azure DevOps / Jenkins recipes, or [docs/delta.md](docs/delta.md) for `--compare-against` (what changed since last scan)._
+_Early release (v0.3.0). Feedback welcome — open an issue, see [SECURITY.md](SECURITY.md) for private reports and supply-chain (SBOM + Sigstore) info, [docs/ci-integration.md](docs/ci-integration.md) for GitHub Actions / Azure DevOps / Jenkins recipes, or [docs/delta.md](docs/delta.md) for `--compare-against` and `--fail-on-new` (what changed since last scan, and how to gate CI on new findings only)._
 
 Checks the configs and files you give it for AI agents that hold more power than their declared
 task needs. A finding is *granted* capability exceeding *required* capability.

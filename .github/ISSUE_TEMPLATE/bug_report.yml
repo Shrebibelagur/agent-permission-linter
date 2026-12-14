@@ -1,0 +1,53 @@
+name: Bug report
+description: Something apl did wrong, or something it didn't do that it should have.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: apl version
+      description: Output of `apl --version`
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: OS + Python version
+      placeholder: "Windows 11 / Python 3.13.0"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command you ran
+      description: The exact `apl` command.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: What should have happened.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened
+      description: What did happen. Include error messages if any.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Minimal config to reproduce
+      description: |
+        A tiny MCP config or agent.yaml that triggers the issue. **Use fake tenant IDs, fake client IDs, and fake tool names.** Never paste real tenant data.
+      render: json
+  - type: markdown
+    attributes:
+      value: |
+        **Security issues**: do NOT file publicly. Use GitHub's private vulnerability reporting via the Security tab. See [SECURITY.md](../blob/main/SECURITY.md).

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability report (private)
+    url: https://github.com/Shrebibelagur/agent-permission-linter/security/advisories/new
+    about: Report security issues privately via GitHub advisory, not a public issue.
+  - name: Documentation
+    url: https://github.com/Shrebibelagur/agent-permission-linter/tree/main/docs
+    about: Read docs/ for delta reports, --strict, CI integration, and SECURITY.md.
