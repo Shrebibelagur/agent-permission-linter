@@ -93,4 +93,35 @@ Three defensible edges, in rough order of importance:
 
 "First and only" is no longer accurate framing. "The Entra-aware agent permission auditor" is.
 
+### mcpxray-cli (new entrant, spotted 2026-12-15)
 
+Repo: https://github.com/cloudroad-io/mcpxray — PyPI: `mcpxray-cli`.
+
+Static linter plus 0-100 scorecard for MCP servers. Scans an MCP
+server's source or a captured `tools/list` manifest and flags tool
+poisoning, leaked secrets, dangerous capabilities, weak schemas and
+transport issues. Rule namespace MCP10x (MCP102 secrets, MCP103 RCE,
+MCP105 drift, MCP109 transport; MCP104/106/107 cover schema and
+descriptions).
+
+`--runtime` mode spawns the server and performs the MCP JSON-RPC
+handshake (initialize → notifications/initialized → tools/list) over
+stdio, then runs schema and description rules on the captured
+definitions. Source-scanning rules (secrets / RCE / drift / transport)
+cannot fire in runtime mode because there is no source text.
+
+First in this category to ship a published pre-commit hook config
+(`id: mcpxray`, `args: ["./src"]`, pinned by release tag), which is
+a specific CI integration apl should note.
+
+**Overlap with apl: none.** mcpxray scans MCP server source or
+manifests; apl scans Microsoft Entra service principals and agent IDs.
+Same way the other MCP-side tools (mcp-audits, mcp-permission-audit,
+mcp-audit-scanner) don't overlap — different inventory source,
+different rule catalogue.
+
+**What we should borrow:** the pre-commit hook pattern. apl already
+has GitHub Actions / Azure DevOps / Jenkins recipes in
+`docs/ci-integration.md`; a `.pre-commit-hooks.yaml` in the repo
+root would let teams pin apl the same way. Added to NEXT_STEPS as
+item 30.
