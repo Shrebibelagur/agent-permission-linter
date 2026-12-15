@@ -1,0 +1,25 @@
+# Declares the pre-commit hooks this repository offers.
+# See https://pre-commit.com/#new-hooks
+#
+# Usage in a consumer repo's .pre-commit-config.yaml:
+#
+#   repos:
+#     - repo: https://github.com/Shrebibelagur/agent-permission-linter
+#       rev: v0.3.0
+#       hooks:
+#         - id: apl-scan
+
+- id: apl-scan
+  name: apl scan
+  description: >
+    Audit Microsoft Entra service principals and agent identities for
+    permission risks using the Agent Permission Linter. Requires an
+    agent.yaml at the repository root (or pass --config PATH).
+    Runs at pre-push stage by default because a full scan can take
+    several seconds.
+  entry: apl scan
+  language: python
+  pass_filenames: false
+  always_run: true
+  stages: [pre-push]
+  args: [--render, json]
