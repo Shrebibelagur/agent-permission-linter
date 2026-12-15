@@ -154,3 +154,42 @@ pipeline {
 Live Entra access (`--entra`) requires `TENANT_ID`, `CLIENT_ID` and `CLIENT_SECRET`. Store these as CI secrets, never in the repo. The service principal needs `Application.Read.All` and `Directory.Read.All` only, and the Graph client in `apl` refuses any non-GET request.
 
 For regulated environments where live network access from CI is disallowed, use `--entra-mock DIR` with a nightly job that collects fresh Graph snapshots into the directory.
+
+## Pre-commit hook
+
+Teams running apl against the same tenant repeatedly can pin it via
+[pre-commit](https://pre-commit.com/). Add this to your
+`.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/Shrebibelagur/agent-permission-linter
+    rev: v0.3.0
+    hooks:
+      - id: apl-scan
+```
+
+The hook runs `apl scan --render json` at the `pre-push` stage, so a
+full scan does not slow every commit. It fails the push when the
+scan exits non-zero (see the exit codes reference above).
+
+To extend the arguments — for example to gate only on new findings
+against a baseline — add an `args:` block:
+
+```yaml
+    hooks:
+      - id: apl-scan
+        args:
+          - --compare-against=baseline.json
+          - --fail-on-new=medium
+          - --render=json
+```
+
+To run the hook on-demand rather than at push time:
+
+```bash
+pre-commit run apl-scan --hook-stage=manual
+```
+
+(Change `stages: [pre-push]` in your consumer config to
+`stages: [manual]` for that.)

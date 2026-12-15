@@ -45,3 +45,21 @@ To resume: cd to the project folder, activate .venv, git pull, then run claude.
 
 24. User-configurable high-impact admin-consent scopes for APL-013. Likely `.apl/scopes.yaml` with a `high_impact_admin_consent:` list that augments the built-in list; also allows users to add tenant-defined custom scopes (e.g. `MyApp.Admin.All`). (from 2026-12-13 session)
 25. Custom scope support for other rules (APL-006 justifications already supports this; APL-013 needs equivalent). (from 2026-12-13 session)
+
+
+## v0.4.0+ candidates (added 2026-12-15)
+
+26. Rule that reads Microsoft Defender's "discovered local agent"
+    identities (Claude Code, GitHub Copilot CLI, OpenAI Codex etc.)
+    and audits their assigned Entra Agent ID permissions. (triggered
+    by Microsoft rollout completing December 2026)
+27. Positioning blog post: how apl complements the Microsoft Entra
+    Agent ID expansion to 11 vendor platforms (Salesforce
+    Agentforce, Amazon AgentCore, Google Vertex AI, Databricks,
+    Snowflake, Anthropic Claude Managed Agents, OpenAI, Oracle,
+    SAP, ServiceNow, UiPath) — apl's audit scope grows ~10x
+    without a code change.
+28. Publish a `.pre-commit-hooks.yaml` at repo root so teams can
+    pin apl via pre-commit. Hook id: `apl-scan`, args:
+    `["--render", "json"]`. Pattern spotted in mcpxray-cli.
+    (shipped 2026-12-15)
