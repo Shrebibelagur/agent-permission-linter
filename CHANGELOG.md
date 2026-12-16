@@ -8,9 +8,10 @@ All notable changes are recorded here. The format follows
 
 ### Changed
 - APL-005 (secret hygiene): a credential lifetime over 365 days is now medium. A lifetime over 180 days stays low, and no-expiry and expired credentials stay medium. A multi-year secret no longer rates the same as one just over the 180-day limit.
+- APL-005 now raises each finding one level, up to high, when the linked Entra app has no owner (APL-004's condition). Apps whose owners could not be collected are not treated as ownerless.
 
 ### Developer
-- 1035 tests, 1 skipped.
+- 1038 tests, 1 skipped.
 
 ## 0.3.0 - 2026-12-14
 

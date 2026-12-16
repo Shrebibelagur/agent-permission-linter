@@ -71,6 +71,30 @@ def test_negative_exactly_365_days_is_still_low():
     (f,) = check(linked(secret(lifetime=365))).findings
     assert f.severity is Severity.LOW and f.title == "Credential lifetime over 180 days"
 
+def test_no_owner_raises_severity_one_level():
+    inv = linked(
+        secret(key_id="a", lifetime=181),
+        secret(key_id="b", lifetime=400),
+        secret(key_id="c", end_date_time=None),
+        owner_ids=[],
+    )
+    res = check(inv)
+    sev = {f.title: f.severity for f in res.findings}
+    assert sev["Credential lifetime over 180 days"] is Severity.MEDIUM
+    assert sev["Credential lifetime over 365 days"] is Severity.HIGH
+    assert sev["Credential has no expiry"] is Severity.HIGH
+    assert all("no owner (APL-004)" in f.confidence_reason for f in res.findings)
+
+
+def test_unknown_owners_do_not_raise_severity():
+    (f,) = check(linked(secret(lifetime=181), owner_ids=None)).findings
+    assert f.severity is Severity.LOW
+    assert f.confidence_reason == "dates read directly from Graph"
+
+
+def test_owned_app_keeps_its_base_severity():
+    (f,) = check(linked(secret(lifetime=181), owner_ids=["u"])).findings
+    assert f.severity is Severity.LOW
 
 def test_positive_no_expiry_is_medium_with_lower_confidence():
     (f,) = check(linked(secret(end_date_time=None))).findings
