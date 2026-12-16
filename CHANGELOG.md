@@ -10,6 +10,9 @@ All notable changes are recorded here. The format follows
 - APL-005 (secret hygiene): a credential lifetime over 365 days is now medium. A lifetime over 180 days stays low, and no-expiry and expired credentials stay medium. A multi-year secret no longer rates the same as one just over the 180-day limit.
 - APL-005 now raises each finding one level, up to high, when the linked Entra app has no owner (APL-004's condition). Apps whose owners could not be collected are not treated as ownerless.
 
+### Added
+- `agent.yaml` accepts `max_secret_lifetime_days` (default 180) and `long_secret_lifetime_days` (default 365) to set the APL-005 credential lifetime limits. Over the first is low and over the second is medium. Both must be at least 1. If you raise the first above 365 without setting the second, the long limit moves up with it.
+
 ### Developer
 - 1038 tests, 1 skipped.
 

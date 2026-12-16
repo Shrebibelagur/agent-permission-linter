@@ -40,8 +40,19 @@ def _utc(when: datetime) -> datetime:
 def _day(when: datetime) -> str:
     return when.strftime("%Y-%m-%d")
 
+def _limits(inv: Inventory) -> tuple[timedelta, timedelta]:
+    """(low limit, medium limit) from agent.yaml, else the defaults."""
+    spec = inv.agent
+    low = timedelta(days=(spec.max_secret_lifetime_days if spec else None) or MAX_LIFETIME.days)
+    medium = timedelta(
+        days=(spec.long_secret_lifetime_days if spec else None) or max(LONG_LIFETIME, low).days
+    )
+    return low, medium
 
-def _problem(c: CredentialExpiry, now: datetime) -> tuple[Severity, str, str] | None:
+
+def _problem(
+    c: CredentialExpiry, now: datetime, low: timedelta, medium: timedelta
+) -> tuple[Severity, str, str] | None:
     """(severity, title, note), or None if the credential is fine."""
     if c.end_date_time is None:
         return Severity.MEDIUM, "Credential has no expiry", "no endDateTime"
@@ -52,13 +63,13 @@ def _problem(c: CredentialExpiry, now: datetime) -> tuple[Severity, str, str] | 
         return None
     start = _utc(c.start_date_time)
     lifetime = end - start
-    if lifetime <= MAX_LIFETIME:
+    if lifetime <= low:
         return None
     note = f"{lifetime.days} days, {_day(start)} to {_day(end)}"
-    if lifetime > LONG_LIFETIME:
-        return Severity.MEDIUM, "Credential lifetime over 365 days", note
-    return Severity.LOW, "Credential lifetime over 180 days", note
-
+    if lifetime > medium:
+        return Severity.MEDIUM, f"Credential lifetime over {medium.days} days", note
+    return Severity.LOW, f"Credential lifetime over {low.days} days", note
+    
 
 def _check_credential(
     res: RuleResult,
@@ -68,6 +79,8 @@ def _check_credential(
     c: CredentialExpiry,
     now: datetime,
     origin: str,
+    low: timedelta,
+    medium: timedelta,
 ) -> None:
     key = idmask.show("cred", c.key_id) if c.key_id else index
     detail = f"{c.kind}-{key}"
@@ -75,7 +88,7 @@ def _check_credential(
     if c.end_unreadable:
         res.skips.append(skip(RULE_ID, subject, "credential end date (not a date in Graph)"))
         return
-    problem = _problem(c, now)
+    problem = _problem(c, now, low, medium)
     if problem is None:
         if c.start_date_time is None and _utc(c.end_date_time) >= now:
             res.skips.append(skip(RULE_ID, subject, "credential start date, so no lifetime"))
@@ -94,11 +107,11 @@ def _check_credential(
             severity,
             f"{server}/{detail}",
             granted=[f"{c.kind} credential: {note}"],
-            required=[f"expiry within {MAX_LIFETIME.days} days, rotated before it ends"],
+            required=[f"expiry within {low.days} days, rotated before it ends"],
             evidence=[Evidence(source=origin, pointer=c.pointer, note=note, app=app_ref(app))],
             fix=(
                 f"Rotate this {c.kind} credential on '{app.display_name or app.app_id}' to one "
-                f"lasting at most {MAX_LIFETIME.days} days and remove the old one, or use a "
+                f"lasting at most {low.days} days and remove the old one, or use a "
                 "managed identity."
             ),
             confidence=conf,
@@ -112,6 +125,7 @@ def check(inv: Inventory) -> RuleResult:
     res = RuleResult()
     origin = ENTRA_ORIGIN.get(inv.entra_source or "", "entra")
     now = _utc(inv.generated_at)
+    low, medium = _limits(inv)
     for srv in inv.servers:
         apps, skips = entra_targets(inv, srv, RULE_ID, "credential data")
         res.skips.extend(skips)
@@ -129,5 +143,5 @@ def check(inv: Inventory) -> RuleResult:
             if app.credentials or not app.credentials_gap:
                 res.ran(RULE_ID, subject)
             for index, c in enumerate(app.credentials):
-                _check_credential(res, srv.name, app, index, c, now, origin)
+                _check_credential(res, srv.name, app, index, c, now, origin, low, medium)
     return res

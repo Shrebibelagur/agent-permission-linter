@@ -210,6 +210,10 @@ class AgentSpec(BaseModel):
     invokers: Literal["single", "multiple"] | None = None
     # Why a high-risk permission is needed: permission name -> reason. Optional; used by APL-006.
     justifications: dict[str, str] = Field(default_factory=dict)
+    # APL-005 credential lifetime limits, in days. Over `max_secret_lifetime_days` is low (default
+    # 180); over `long_secret_lifetime_days` is medium (default 365, or the low limit if higher).
+    max_secret_lifetime_days: int | None = Field(default=None, ge=1)
+    long_secret_lifetime_days: int | None = Field(default=None, ge=1)
     servers: list[ServerPurpose] = Field(default_factory=list)
 
 

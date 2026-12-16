@@ -4,11 +4,12 @@ from datetime import UTC, datetime, timedelta
 import httpx
 import pytest
 from builders import cred, inventory, server
+from pydantic import ValidationError
 
 from apl.collectors.entra import GraphClient, collect_entra
 from apl.collectors.link import link_entra
 from apl.idmask import pseudonym
-from apl.models import CredentialExpiry, CredentialKind, EntraApp, Severity
+from apl.models import AgentSpec, CredentialExpiry, CredentialKind, EntraApp, Severity
 from apl.rules.apl005_secret_hygiene import check
 
 APP_ID = "a1a1a1a1-0000-4000-8000-000000000001"
@@ -271,3 +272,40 @@ def test_expired_warning_is_gone_after_linking():
     link_entra(inv, EntraSnapshot(source="mock", apps={APP_ID: app}))
     assert inv.warnings == []
     assert inv.servers[0].entra_apps == [app]
+
+def with_agent(inv, **limits):
+    spec = AgentSpec(name="test-agent", purpose="test", **limits)
+    return inv.model_copy(update={"agent": spec})
+
+
+def test_agent_yaml_can_tighten_the_limit():
+    inv = with_agent(linked(secret(lifetime=100)), max_secret_lifetime_days=90)
+    (f,) = check(inv).findings
+    assert f.title == "Credential lifetime over 90 days"
+    assert f.severity is Severity.LOW
+
+
+def test_agent_yaml_can_relax_the_limit():
+    inv = with_agent(linked(secret(lifetime=200)), max_secret_lifetime_days=365)
+    assert check(inv).findings == []
+
+
+def test_long_limit_is_configurable():
+    inv = with_agent(linked(secret(lifetime=200)), long_secret_lifetime_days=190)
+    (f,) = check(inv).findings
+    assert f.title == "Credential lifetime over 190 days"
+    assert f.severity is Severity.MEDIUM
+
+
+def test_raising_the_limit_above_365_moves_the_long_limit_with_it():
+    ok = with_agent(linked(secret(lifetime=400)), max_secret_lifetime_days=400)
+    assert check(ok).findings == []
+    inv = with_agent(linked(secret(lifetime=500)), max_secret_lifetime_days=400)
+    (f,) = check(inv).findings
+    assert f.title == "Credential lifetime over 400 days"
+    assert f.severity is Severity.MEDIUM
+
+
+def test_limits_must_be_at_least_one_day():
+    with pytest.raises(ValidationError):
+        AgentSpec(name="test-agent", purpose="test", max_secret_lifetime_days=0)

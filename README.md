@@ -219,6 +219,8 @@ servers:
     entra_app_id: <application (client) id>   # links the server to its Entra app
 justifications:             # APL-006: why each high-risk permission is needed
   Mail.Send: Sends the weekly digest to the team list.
+max_secret_lifetime_days: 90        # APL-005: credentials longer than this are low (default 180)
+long_secret_lifetime_days: 180      # APL-005: credentials longer than this are medium (default 365)
 ```
 
 Unknown keys are rejected. Fields are defined in `AgentSpec` and `ServerPurpose` in
@@ -267,7 +269,7 @@ and framework references labelled "suggested mapping". A rule that lacks its inp
 | APL-001 | Granted scope broader than any tool on the server needs | `--entra` or `--entra-mock`, tools |
 | APL-002 | Maker-mode (the agent runs on one person's own token, such as a PAT, so every invoker gets that person's access) or shared credential: one token for every invoker | `agent.yaml` `invokers` |
 | APL-004 | Entra app linked to a server has no owner | Entra |
-| APL-005 | Linked credential with no expiry, expired, or lifetime over 180 days (low) or over 365 days (medium); one level higher when the app has no owner | Entra |
+| APL-005 | Linked credential with no expiry, expired, or lifetime over 180 days (low) or over 365 days (medium); one level higher when the app has no owner. The 180 and 365 day limits can be changed in `agent.yaml` | Entra |
 | APL-006 | High-risk Graph permission with no justification in `agent.yaml` | Entra, `agent.yaml` |
 | APL-007 | Tool capability exceeds the declared purpose | tools, `agent.yaml` |
 | APL-010 | High-impact tool auto-approved with no human gate | tools, `autoApprove`/`alwaysAllow` in config |
