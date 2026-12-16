@@ -1,7 +1,8 @@
 """APL-005 secret hygiene: credentials on a linked Entra app that are expired or live too long.
 
 One finding per credential, the first that applies: no expiry (medium), expired but still present
-(medium), lifetime over 180 days (low). Only dates are read; secret values are never collected.
+(medium), lifetime over 365 days (medium), lifetime over 180 days (low). Only dates are read;
+secret values are never collected.
 Expiry is judged against the scan time, `inventory.generated_at`. See ASSUMPTIONS R15.
 
 What cannot be judged is a visible skip: an end date that is not a date, a start date missing when
@@ -27,6 +28,7 @@ from apl.rules.base import (
 
 RULE_ID = "APL-005"
 MAX_LIFETIME = timedelta(days=180)
+LONG_LIFETIME = timedelta(days=365)
 
 
 def _utc(when: datetime) -> datetime:
@@ -47,9 +49,12 @@ def _problem(c: CredentialExpiry, now: datetime) -> tuple[Severity, str, str] | 
     if c.start_date_time is None:
         return None
     start = _utc(c.start_date_time)
-    if end - start <= MAX_LIFETIME:
+    lifetime = end - start
+    if lifetime <= MAX_LIFETIME:
         return None
-    note = f"{(end - start).days} days, {_day(start)} to {_day(end)}"
+    note = f"{lifetime.days} days, {_day(start)} to {_day(end)}"
+    if lifetime > LONG_LIFETIME:
+        return Severity.MEDIUM, "Credential lifetime over 365 days", note
     return Severity.LOW, "Credential lifetime over 180 days", note
 
 

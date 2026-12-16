@@ -4,6 +4,14 @@ All notable changes are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+- APL-005 (secret hygiene): a credential lifetime over 365 days is now medium. A lifetime over 180 days stays low, and no-expiry and expired credentials stay medium. A multi-year secret no longer rates the same as one just over the 180-day limit.
+
+### Developer
+- 1035 tests, 1 skipped.
+
 ## 0.3.0 - 2026-12-14
 
 ### Added

@@ -62,6 +62,15 @@ def test_positive_lifetime_over_180_days_is_low():
     (f,) = check(linked(secret(lifetime=181))).findings
     assert f.severity is Severity.LOW and "181 days" in f.granted[0]
 
+def test_positive_lifetime_over_365_days_is_medium():
+    (f,) = check(linked(secret(lifetime=366))).findings
+    assert f.severity is Severity.MEDIUM and f.title == "Credential lifetime over 365 days"
+    assert "366 days" in f.granted[0]
+
+def test_negative_exactly_365_days_is_still_low():
+    (f,) = check(linked(secret(lifetime=365))).findings
+    assert f.severity is Severity.LOW and f.title == "Credential lifetime over 180 days"
+
 
 def test_positive_no_expiry_is_medium_with_lower_confidence():
     (f,) = check(linked(secret(end_date_time=None))).findings
@@ -109,7 +118,7 @@ def test_naive_dates_are_read_as_utc():
 
 def test_far_future_end_is_long_lived_not_a_crash():
     far = secret(end_date_time=datetime(9999, 12, 31, 23, 59, 59, tzinfo=UTC))
-    assert check(linked(far)).findings[0].severity is Severity.LOW
+    assert check(linked(far)).findings[0].severity is Severity.MEDIUM
 
 
 def test_skip_unreadable_end_date_is_not_no_expiry():
