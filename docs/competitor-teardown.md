@@ -129,3 +129,35 @@ identity permissions.
 '@ | Add-Content -Path docs\competitor-teardown.md -Encoding utf8
 git status --short
 
+
+## 2026-12-16 update
+
+### agentaudit.dev (registry, spotted 2026-12-16)
+
+Site: https://agentaudit.dev. MCP server: `agentaudit-mcp-server`.
+Self-described CVE-like registry for AI agent packages. Tracks 130+
+packages with 418+ findings, each with a 0-100 trust score. Agents can
+self-check packages through its MCP server (`check_package`,
+`search_packages`, `scan_config`). CLI: `npx agentaudit scan <name>`.
+Overlap with apl: none (MCP package registry vs Entra SP audit).
+Note: the registry-as-MCP-server pattern is novel.
+
+### AgentAuditKit / agent-audit-kit (scanner, spotted 2026-12-16)
+
+Repo: https://github.com/sattyamjjain/agent-audit-kit. PyPI:
+`agent-audit-kit`. Static scanner for MCP-connected agent pipelines.
+206 rules, OWASP Agentic Top 10 and MCP Top 10 coverage, SARIF output,
+GitHub Action, pre-commit hook. Claims 2026-07-28 MCP spec coverage.
+Overlap with apl: none (MCP pipeline security vs Entra SP audit).
+Borrow: study their GitHub Action and SARIF integration.
+
+### Also noted
+
+- CraftedTrust (mcp.craftedtrust.com): MCP trust registry, 5,154 servers scored.
+- MCP Trust Registry (saagpatel/mcp-trust): A-F danger grades for MCP servers.
+- agent-audit (piiiico): npm MCP config scanner.
+- Dominion Observatory: behavioral trust scores for 14,824 MCP servers.
+
+None of these touch Entra, Azure AD or NHI permissions. apl is still
+the only open-source linter for Entra service principal and agent
+identity permissions.
