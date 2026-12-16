@@ -124,13 +124,13 @@ def test_expired_secret_on_the_demo_app_is_reported_once(report):
 
 def test_long_lived_and_no_expiry_credentials(report):
     by_title = {f.title: f for f in findings_for(report, "longlived")}
-    assert by_title["Credential lifetime over 180 days"].severity is Severity.LOW
+    assert by_title["Credential lifetime over 365 days"].severity is Severity.MEDIUM
     assert by_title["Credential has no expiry"].severity is Severity.MEDIUM
 
 
-def test_seven_year_secret_on_a_correctly_scoped_app_is_low(report):
+def test_seven_year_secret_on_a_correctly_scoped_app_is_medium(report):
     [f] = findings_for(report, "calendar")
-    assert (f.rule_id, f.severity) == ("APL-005", Severity.LOW)
+    assert (f.rule_id, f.severity) == ("APL-005", Severity.MEDIUM)
 
 
 def test_mock_data_is_labelled_as_not_a_real_tenant(report):

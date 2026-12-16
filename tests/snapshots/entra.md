@@ -11,8 +11,8 @@
 |---|---:|---:|
 | critical | 0 | 0 |
 | high | 3 | 0 |
-| medium | 4 | 0 |
-| low | 2 | 0 |
+| medium | 6 | 0 |
+| low | 0 | 0 |
 | info | 0 | 0 |
 | **total** | **9** | **0** |
 
@@ -26,11 +26,11 @@ Checks: 41 evaluated, 17 not evaluated; see [Not evaluated](#not-evaluated).
 | `APL-004:55ec00c4af2e` | high | violation | 0.95 | `mailer / ownerless-mailer (app-bc4d8c)` | Entra app linked to this server has no owner |
 | `APL-006:80713c8ed0b7` | high | violation | 0.95 | `mailer / ownerless-mailer (app-bc4d8c) / Mail.Send` | High-risk permission granted with no justification |
 | `APL-004:e83a9a8cf6fc` | medium | violation | 0.95 | `files / orphan-files (app-4e4e77)` | Entra app linked to this server has no owner |
+| `APL-005:dccb0cc6aee0` | medium | violation | 0.95 | `calendar / calendar-reader (app-5a2788) / password-cred-c0f648` | Credential lifetime over 365 days |
 | `APL-005:73890240e5e4` | medium | violation | 0.95 | `expired / expired-secret (app-3ec66b) / password-cred-c96c92` | Expired credential still present |
+| `APL-005:30fece539a48` | medium | violation | 0.95 | `longlived / long-lived-secret (app-1f47cd) / key-cred-16a253` | Credential lifetime over 365 days |
 | `APL-005:1c06a33bb6c3` | medium | violation | 0.80 | `longlived / long-lived-secret (app-1f47cd) / password-cred-b9b7b0` | Credential has no expiry |
 | `APL-005:5d44e80eff2b` | medium | violation | 0.95 | `mail / mail-triage (app-d19713) / password-cred-3b4e1f` | Expired credential still present |
-| `APL-005:dccb0cc6aee0` | low | violation | 0.95 | `calendar / calendar-reader (app-5a2788) / password-cred-c0f648` | Credential lifetime over 180 days |
-| `APL-005:30fece539a48` | low | violation | 0.95 | `longlived / long-lived-secret (app-1f47cd) / key-cred-16a253` | Credential lifetime over 180 days |
 
 ## Fixes
 
@@ -74,6 +74,15 @@ Assign an owner to 'orphan-files' in Entra, or remove the app from 'files' if no
 - Evidence: `entra-mock` `/servicePrincipals/sp-6f8572/owners`: Graph returned no owners
 - Suggested mapping: [NHI1:2025 Improper Offboarding](https://owasp.org/www-project-non-human-identities-top-10/2025/1-improper-offboarding/)
 
+### APL-005:dccb0cc6aee0: calendar / calendar-reader (app-5a2788) / password-cred-c0f648
+
+Rotate this password credential on 'calendar-reader' to one lasting at most 180 days and remove the old one, or use a managed identity.
+
+- Confidence 0.95: dates read directly from Graph
+- Granted: password credential: 2557 days, 2024-01-01 to 2031-01-01; required: expiry within 180 days, rotated before it ends
+- Evidence: `entra-mock` `/applications/app-9926c0/passwordCredentials`: 2557 days, 2024-01-01 to 2031-01-01
+- Suggested mapping: [NHI7:2025 Long-Lived Secrets](https://owasp.org/www-project-non-human-identities-top-10/2025/7-long-lived-secrets/)
+
 ### APL-005:73890240e5e4: expired / expired-secret (app-3ec66b) / password-cred-c96c92
 
 Rotate this password credential on 'expired-secret' to one lasting at most 180 days and remove the old one, or use a managed identity.
@@ -81,6 +90,15 @@ Rotate this password credential on 'expired-secret' to one lasting at most 180 d
 - Confidence 0.95: dates read directly from Graph
 - Granted: password credential: expired 2025-09-01; required: expiry within 180 days, rotated before it ends
 - Evidence: `entra-mock` `/applications/app-9892b7/passwordCredentials`: expired 2025-09-01
+- Suggested mapping: [NHI7:2025 Long-Lived Secrets](https://owasp.org/www-project-non-human-identities-top-10/2025/7-long-lived-secrets/)
+
+### APL-005:30fece539a48: longlived / long-lived-secret (app-1f47cd) / key-cred-16a253
+
+Rotate this key credential on 'long-lived-secret' to one lasting at most 180 days and remove the old one, or use a managed identity.
+
+- Confidence 0.95: dates read directly from Graph
+- Granted: key credential: 730 days, 2026-01-01 to 2028-01-01; required: expiry within 180 days, rotated before it ends
+- Evidence: `entra-mock` `/applications/app-509ac2/keyCredentials`: 730 days, 2026-01-01 to 2028-01-01
 - Suggested mapping: [NHI7:2025 Long-Lived Secrets](https://owasp.org/www-project-non-human-identities-top-10/2025/7-long-lived-secrets/)
 
 ### APL-005:1c06a33bb6c3: longlived / long-lived-secret (app-1f47cd) / password-cred-b9b7b0
@@ -99,24 +117,6 @@ Rotate this password credential on 'mail-triage' to one lasting at most 180 days
 - Confidence 0.95: dates read directly from Graph
 - Granted: password credential: expired 2025-01-01; required: expiry within 180 days, rotated before it ends
 - Evidence: `entra-mock` `/applications/app-7505e3/passwordCredentials`: expired 2025-01-01
-- Suggested mapping: [NHI7:2025 Long-Lived Secrets](https://owasp.org/www-project-non-human-identities-top-10/2025/7-long-lived-secrets/)
-
-### APL-005:dccb0cc6aee0: calendar / calendar-reader (app-5a2788) / password-cred-c0f648
-
-Rotate this password credential on 'calendar-reader' to one lasting at most 180 days and remove the old one, or use a managed identity.
-
-- Confidence 0.95: dates read directly from Graph
-- Granted: password credential: 2557 days, 2024-01-01 to 2031-01-01; required: expiry within 180 days, rotated before it ends
-- Evidence: `entra-mock` `/applications/app-9926c0/passwordCredentials`: 2557 days, 2024-01-01 to 2031-01-01
-- Suggested mapping: [NHI7:2025 Long-Lived Secrets](https://owasp.org/www-project-non-human-identities-top-10/2025/7-long-lived-secrets/)
-
-### APL-005:30fece539a48: longlived / long-lived-secret (app-1f47cd) / key-cred-16a253
-
-Rotate this key credential on 'long-lived-secret' to one lasting at most 180 days and remove the old one, or use a managed identity.
-
-- Confidence 0.95: dates read directly from Graph
-- Granted: key credential: 730 days, 2026-01-01 to 2028-01-01; required: expiry within 180 days, rotated before it ends
-- Evidence: `entra-mock` `/applications/app-509ac2/keyCredentials`: 730 days, 2026-01-01 to 2028-01-01
 - Suggested mapping: [NHI7:2025 Long-Lived Secrets](https://owasp.org/www-project-non-human-identities-top-10/2025/7-long-lived-secrets/)
 
 ## Not evaluated
