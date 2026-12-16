@@ -62,15 +62,13 @@ To resume: cd to the project folder, activate .venv, git pull, then run claude.
 28. Publish a `.pre-commit-hooks.yaml` at repo root so teams can
     pin apl via pre-commit. Hook id: `apl-scan`, args:
     `["--render", "json"]`. Pattern spotted in mcpxray-cli.
-    (shipped 2026-12-15)29. APL-005 tiered lifetime severity. Today any lifetime over 180 days is
-    low, so a 2-year secret rates the same as a 190-day one. Add a 365-day
-    tier at medium, make both thresholds configurable in agent.yaml
-    (max_secret_lifetime_days), and raise severity one level when the app
-    has no owner (as APL-006 does). No-expiry and expired stay medium.
-    (added 2026-12-16)
-29. APL-005 tiered lifetime severity. Today any lifetime over 180 days is
-    low, so a 2-year secret rates the same as a 190-day one. Add a 365-day
-    tier at medium, make both thresholds configurable in agent.yaml
-    (max_secret_lifetime_days), and raise severity one level when the app
-    has no owner (as APL-006 does). No-expiry and expired stay medium.
-    (added 2026-12-16)
+    (shipped 2026-12-15)
+29. APL-005 tiered lifetime severity. Done 2026-12-16: a lifetime over 365
+    days is medium (over 180 stays low), severity rises one level when the
+    app has no owner (as APL-006 does), and both limits are configurable in
+    agent.yaml (max_secret_lifetime_days, long_secret_lifetime_days).
+    No-expiry and expired stay medium. Remaining: none. (added 2026-12-16)
+30. Resubmit to awesome-mcp-security and awesome-iam once the repo has 50
+    stars (both lists require it; both PRs were closed or flagged on
+    2026-12-16). Do not use star exchanges or paid promotion. (added
+    2026-12-16)
