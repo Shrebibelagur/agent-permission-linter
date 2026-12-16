@@ -267,7 +267,7 @@ and framework references labelled "suggested mapping". A rule that lacks its inp
 | APL-001 | Granted scope broader than any tool on the server needs | `--entra` or `--entra-mock`, tools |
 | APL-002 | Maker-mode (the agent runs on one person's own token, such as a PAT, so every invoker gets that person's access) or shared credential: one token for every invoker | `agent.yaml` `invokers` |
 | APL-004 | Entra app linked to a server has no owner | Entra |
-| APL-005 | Linked credential with no expiry, expired, or lifetime over 180 days (low) or over 365 days (medium) | Entra |
+| APL-005 | Linked credential with no expiry, expired, or lifetime over 180 days (low) or over 365 days (medium); one level higher when the app has no owner | Entra |
 | APL-006 | High-risk Graph permission with no justification in `agent.yaml` | Entra, `agent.yaml` |
 | APL-007 | Tool capability exceeds the declared purpose | tools, `agent.yaml` |
 | APL-010 | High-impact tool auto-approved with no human gate | tools, `autoApprove`/`alwaysAllow` in config |

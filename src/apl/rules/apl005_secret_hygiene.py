@@ -3,6 +3,7 @@
 One finding per credential, the first that applies: no expiry (medium), expired but still present
 (medium), lifetime over 365 days (medium), lifetime over 180 days (low). Only dates are read;
 secret values are never collected.
+An app with no owner (APL-004) raises each finding one level, up to high.
 Expiry is judged against the scan time, `inventory.generated_at`. See ASSUMPTIONS R15.
 
 What cannot be judged is a visible skip: an end date that is not a date, a start date missing when
@@ -29,6 +30,7 @@ from apl.rules.base import (
 RULE_ID = "APL-005"
 MAX_LIFETIME = timedelta(days=180)
 LONG_LIFETIME = timedelta(days=365)
+_BUMP = {Severity.LOW: Severity.MEDIUM, Severity.MEDIUM: Severity.HIGH}
 
 
 def _utc(when: datetime) -> datetime:
@@ -82,6 +84,9 @@ def _check_credential(
     conf, why = 0.95, "dates read directly from Graph"
     if c.end_date_time is None:
         conf, why = 0.8, "Graph documents endDateTime as optional; read as no expiry"
+    if app.owner_ids == []:  # APL-004's condition; None means not collected, not ownerless
+        severity = _BUMP.get(severity, severity)
+        why = f"{why}; app has no owner (APL-004)"
     res.findings.append(
         make_finding(
             RULE_ID,
