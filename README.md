@@ -271,6 +271,7 @@ and framework references labelled "suggested mapping". A rule that lacks its inp
 | APL-006 | High-risk Graph permission with no justification in `agent.yaml` | Entra, `agent.yaml` |
 | APL-007 | Tool capability exceeds the declared purpose | tools, `agent.yaml` |
 | APL-010 | High-impact tool auto-approved with no human gate | tools, `autoApprove`/`alwaysAllow` in config |
+| APL-013 | Admin-consented write-level Graph permission with no review cadence | Entra |
 
 The gaps in the numbering are rules that are planned but not built: APL-003 and APL-009 (Entra
 data) and APL-008 (missing audience binding, ASSUMPTIONS S7).
