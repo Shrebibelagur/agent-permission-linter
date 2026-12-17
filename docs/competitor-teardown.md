@@ -126,38 +126,36 @@ Borrow: study their GitHub Action and SARIF integration.
 None of these touch Entra, Azure AD or NHI permissions. apl is still
 the only open-source linter for Entra service principal and agent
 identity permissions.
-'@ | Add-Content -Path docs\competitor-teardown.md -Encoding utf8
-git status --short
 
+## 2026-12-17 update
 
-## 2026-12-16 update
+### Microsoft Entra dynamic permissions (preview): platform overlap, not a tool overlap
 
-### agentaudit.dev (registry, spotted 2026-12-16)
+What it is: a "Dynamic permissions (Preview)" area under Entra ID Governance for discovering agent permissions and finding excessive access in supported business applications. A catalog has a "Permission remediation" switch, and a Detections view lists affected identities, risk categories, resources and remediation status. Organisation-wide policy limits can be set, and separation-of-duties rules (incompatible role pairs per resource) can be imported as CSV, up to 1,000 rules.
 
-Site: https://agentaudit.dev. MCP server: `agentaudit-mcp-server`.
-Self-described CVE-like registry for AI agent packages. Tracks 130+
-packages with 418+ findings, each with a 0-100 trust score. Agents can
-self-check packages through its MCP server (`check_package`,
-`search_packages`, `scan_config`). CLI: `npx agentaudit scan <name>`.
-Overlap with apl: none (MCP package registry vs Entra SP audit).
-Note: the registry-as-MCP-server pattern is novel.
+What is not established (checked 2026-12-17; Microsoft's own overview page could not be fetched, so this rests on a third-party walkthrough and a summary of a Microsoft talk):
+- Supported systems. One source says the preview starts with Snowflake; the hands-on walkthrough does not mention it and found many resource types unsupported or returning "Unable to check".
+- Whether it looks at Microsoft Graph permissions or Entra app registrations at all. Neither source says.
+- Licensing. Neither source states it.
 
-### AgentAuditKit / agent-audit-kit (scanner, spotted 2026-12-16)
+How it differs from apl:
+- Baseline. Microsoft evaluates access against organisation policy and separation-of-duties rules, inside the tenant. apl compares what an agent holds in Entra against what its declared purpose and MCP tools need (`agent.yaml`).
+- Delivery. Microsoft's is a portal feature. apl is a read-only CLI that can run in a pipeline and produce reports that can be diffed.
+- Coverage that Microsoft's sources do not claim: credential hygiene (APL-005), app ownership (APL-004) and admin-consented write permissions with no review cadence (APL-013).
 
-Repo: https://github.com/sattyamjjain/agent-audit-kit. PyPI:
-`agent-audit-kit`. Static scanner for MCP-connected agent pipelines.
-206 rules, OWASP Agentic Top 10 and MCP Top 10 coverage, SARIF output,
-GitHub Action, pre-commit hook. Claims 2026-07-28 MCP spec coverage.
-Overlap with apl: none (MCP pipeline security vs Entra SP audit).
-Borrow: study their GitHub Action and SARIF integration.
+Risk to watch: if dynamic permissions reaches Graph permissions and app registrations, the "over-permissioned agent" overlap grows. apl's remaining edge would be the intent baseline from MCP tools, pipeline use, and being open source. Re-check when it leaves preview.
 
-### Also noted
+### MCP-side tools (no Entra overlap)
 
-- CraftedTrust (mcp.craftedtrust.com): MCP trust registry, 5,154 servers scored.
-- MCP Trust Registry (saagpatel/mcp-trust): A-F danger grades for MCP servers.
-- agent-audit (piiiico): npm MCP config scanner.
-- Dominion Observatory: behavioral trust scores for 14,824 MCP servers.
+None of these read Entra. They work on MCP server configuration and tool behaviour.
 
-None of these touch Entra, Azure AD or NHI permissions. apl is still
-the only open-source linter for Entra service principal and agent
-identity permissions.
+- **mcp-permission-audit** (PyPI; command `mcp-audit`). Discovers locally configured MCP servers, classifies tool, prompt and resource capabilities, and gives each server a 0 to 10 risk score. Has pinning with drift detection, a policy file (deny lists, `max_risk`, allowed servers), JSON and SARIF output, and a watch mode.
+- **agentperms** (PyPI). A stdio proxy that records an agent's tool calls, generates a least-privilege policy from them, and enforces it at runtime and in CI.
+- **xone mcp-audit** (PyPI). Scans MCP and agent configs for risky permissions, secrets, unsafe commands and CI gaps. It looks for files named `agent.yaml`, `agent.yml` and `agent.toml` by default, so a repo with apl's `agent.yaml` could be picked up by it. Worth testing for confusion before it matters.
+- Also seen, not examined: mcp-security-toolkit (Redmai), saagpatel/mcpaudit, royalpinto007/mcp-audit.
+
+Naming note: at least three of these use the command name `mcp-audit`. This is search noise for anyone looking for apl, not an apl problem.
+
+Stars, release dates and maintenance status were not checked for any of these.
+
+Conclusion: still no tool found that audits the Entra side of an agent's access against its declared MCP needs.
