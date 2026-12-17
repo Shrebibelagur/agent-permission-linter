@@ -1,3 +1,7 @@
+## How apl relates to Microsoft's own agent tooling
+
+Microsoft Entra Agent ID, Conditional Access for agents and the ID Governance dynamic permissions preview manage agents from inside the tenant. apl does not replace them. It is a read-only check you can run from a pipeline, and it answers a narrower question: does this agent hold more Entra access than its MCP tools need, and is the identity behind it kept tidy (credential lifetimes, an owner, reviewed admin-consented permissions)?
+
 # Agent Permission Linter (`apl`) — v0.1.0
 
 [![PyPI](https://img.shields.io/pypi/v/agent-permission-linter)](https://pypi.org/project/agent-permission-linter/)
@@ -197,6 +201,10 @@ The first two only apply when the config has exactly one server; otherwise the f
 a warning. For several servers, use the map. `resultType` must be missing or `"complete"`, and the
 file is assumed to hold the full list (pagination is ignored, S3). A server with no tool list is
 reported as "capabilities unknown".
+
+## How apl relates to Microsoft's own agent tooling
+
+Microsoft Entra Agent ID, Conditional Access for agents and the ID Governance dynamic permissions preview manage agents from inside the tenant. apl does not replace them. It is a read-only check you can run from a pipeline, and it answers a narrower question: does this agent hold more Entra access than its MCP tools need, and is the identity behind it kept tidy (credential lifetimes, an owner, reviewed admin-consented permissions)?
 
 ## Declaring the purpose: `agent.yaml`
 
