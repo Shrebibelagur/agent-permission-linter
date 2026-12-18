@@ -49,7 +49,7 @@ def _finding(server: str, app: EntraApp, origin: str, unevaluated_filter: bool) 
     note = (
         "an enforced policy selects service principals by filter, which this scan does not evaluate"
         if unevaluated_filter
-        else "no enabled policy includes this service principal"
+        else "no enforced policy targets this service principal"
     )
     return make_finding(
         RULE_ID,

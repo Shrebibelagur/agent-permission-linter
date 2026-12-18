@@ -140,7 +140,7 @@ def test_mock_data_is_labelled_as_not_a_real_tenant(report):
 def test_every_format_renders_the_finding(report):
     assert "Mail.ReadWrite" in render(report, "md")
     data = json.loads(render(report, "json"))
-    assert data["summary"]["findings"] == 8 and data["summary"]["evaluated"] == 32
+    assert data["summary"]["findings"] == 11 and data["summary"]["evaluated"] == 40
     sarif = json.loads(render(report, "sarif"))
     [result] = [r for r in sarif["runs"][0]["results"] if r["ruleId"] == "APL-001"]
     assert result["level"] == "error"

@@ -1,0 +1,79 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#identity/conditionalAccess/policies",
+  "value": [
+    {
+      "id": "e1e1e1e1-0000-4000-8000-000000000001",
+      "displayName": "Block workload identities from unknown locations",
+      "state": "enabled",
+      "conditions": {
+        "clientApplications": {
+          "includeServicePrincipals": [
+            "c3c3c3c3-0000-4000-8000-000000000003",
+            "c2c2c2c2-0000-4000-8000-000000000002",
+            "c4c4c4c4-0000-4000-8000-000000000004",
+            "c7c7c7c7-0000-4000-8000-000000000007"
+          ],
+          "excludeServicePrincipals": []
+        }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["block"]
+      }
+    },
+    {
+      "id": "e2e2e2e2-0000-4000-8000-000000000002",
+      "displayName": "Block risky workload identities",
+      "state": "enabled",
+      "conditions": {
+        "clientApplications": {
+          "includeServicePrincipals": [
+            "c8c8c8c8-0000-4000-8000-000000000008",
+            "c9c9c9c9-0000-4000-8000-000000000009"
+          ],
+          "excludeServicePrincipals": [
+            "c9c9c9c9-0000-4000-8000-000000000009"
+          ]
+        }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["block"]
+      }
+    },
+    {
+      "id": "e3e3e3e3-0000-4000-8000-000000000003",
+      "displayName": "Trial: block mail-triage (report-only)",
+      "state": "enabledForReportingButNotEnforced",
+      "conditions": {
+        "clientApplications": {
+          "includeServicePrincipals": [
+            "c1c1c1c1-0000-4000-8000-000000000001"
+          ],
+          "excludeServicePrincipals": []
+        }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["block"]
+      }
+    },
+    {
+      "id": "e4e4e4e4-0000-4000-8000-000000000004",
+      "displayName": "Old: block ownerless-mailer (disabled)",
+      "state": "disabled",
+      "conditions": {
+        "clientApplications": {
+          "includeServicePrincipals": [
+            "c6c6c6c6-0000-4000-8000-000000000006"
+          ],
+          "excludeServicePrincipals": []
+        }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["block"]
+      }
+    }
+  ]
+}
