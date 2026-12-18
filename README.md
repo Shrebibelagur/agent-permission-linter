@@ -432,7 +432,7 @@ python tools/release_check.py   # before a release
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately: [SECURITY.md](SECURITY.md).
 Every format and design assumption, with its verification status and source: [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md). How `apl` compares with existing MCP scanners: [docs/competitor-teardown.md](docs/competitor-teardown.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
-Not yet built: rules APL-003 and APL-009, live tool listing, and an LLM reasoning layer.
+Not yet built: rules APL-003, APL-008 and APL-009, live tool listing, and an LLM reasoning layer.
 
 ## License
 
