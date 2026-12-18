@@ -2,7 +2,7 @@
 
 - **Agent:** entra-demo
 - **Generated:** 2026-01-01T00:00:00Z
-- **apl version:** 0.3.1
+- **apl version:** 0.4.0
 - **Servers scanned:** 8
 
 ## Summary
