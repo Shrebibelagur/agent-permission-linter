@@ -151,7 +151,7 @@ pipeline {
 
 ## Entra data in CI
 
-Live Entra access (`--entra`) requires `TENANT_ID`, `CLIENT_ID` and `CLIENT_SECRET`. Store these as CI secrets, never in the repo. The service principal needs `Application.Read.All` and `Directory.Read.All` only, and the Graph client in `apl` refuses any non-GET request.
+Live Entra access (`--entra`) requires `TENANT_ID`, `CLIENT_ID` and `CLIENT_SECRET`. Store these as CI secrets, never in the repo. The service principal needs `Application.Read.All` and `Directory.Read.All`, plus `Policy.Read.All` if you want APL-011 (Conditional Access) evaluated; without it that rule is skipped and nothing else changes. It needs no other permission, and the Graph client in `apl` refuses any non-GET request.
 
 For regulated environments where live network access from CI is disallowed, use `--entra-mock DIR` with a nightly job that collects fresh Graph snapshots into the directory.
 

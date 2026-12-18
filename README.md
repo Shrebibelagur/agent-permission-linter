@@ -130,12 +130,13 @@ Graph-shaped fixtures, not a real tenant**, so try it in a lab tenant first.
 1. In the Microsoft Entra admin center: **App registrations** → **New registration**. Single
    tenant, no redirect URI.
 2. **API permissions** → **Add a permission** → **Microsoft Graph** → **Application permissions**.
-   Add exactly these two:
+   Add these two, and optionally a third for APL-011:
 
    | Permission | Type | Used for |
    |---|---|---|
    | `Application.Read.All` | Application | applications, service principals, owners, app role assignments |
    | `Directory.Read.All` | Application | `oauth2PermissionGrants` (delegated consents); least privilege for that call |
+   | `Policy.Read.All` | Application | optional: Conditional Access policies, for APL-011 only; without it that rule is skipped |
 
    Remove the default delegated `User.Read`; the scanner does not use it. Then **Grant admin
    consent**. Do not add any `ReadWrite` permission: `apl` never writes.
@@ -281,6 +282,7 @@ and framework references labelled "suggested mapping". A rule that lacks its inp
 | APL-006 | High-risk Graph permission with no justification in `agent.yaml` | Entra, `agent.yaml` |
 | APL-007 | Tool capability exceeds the declared purpose | tools, `agent.yaml` |
 | APL-010 | High-impact tool auto-approved with no human gate | tools, `autoApprove`/`alwaysAllow` in config |
+| APL-011 | Linked app's service principal has no enforced Conditional Access policy targeting it (low; needs the `Policy.Read.All` permission) | Entra |
 | APL-013 | Admin-consented write-level Graph permission with no review cadence | Entra |
 
 The gaps in the numbering are rules that are planned but not built: APL-003 and APL-009 (Entra

@@ -15,7 +15,7 @@ an agent in the inventory:
 
 1. No enabled CA policy includes the agent's service principal
    object id under `conditions.clientApplications.includeServicePrincipals`
-   (directly or via `includeServicePrincipalsFilter`).
+   (directly or via `servicePrincipalFilter`).
 2. Every enabled CA policy that would otherwise cover the agent
    excludes it via `excludeServicePrincipals` or
    `excludeServicePrincipalsFilter`.
@@ -58,7 +58,7 @@ Policy shape of interest (trimmed):
     "clientApplications": {
       "includeServicePrincipals": ["All" | "<spn-object-id>"],
       "excludeServicePrincipals": ["<spn-object-id>"],
-      "includeServicePrincipalsFilter": { "rule": "…" },
+      "servicePrincipalFilter": { "rule": "…" },
       "excludeServicePrincipalsFilter": { "rule": "…" }
     }
   }
@@ -97,7 +97,7 @@ license state in MVP — read from `/subscribedSkus` is a V+1 item.
   these. Use the existing `exclusions:` block in `agent.yaml`
   (same mechanism APL-010 uses). Add a named exclusion
   `apl011_ca_coverage_ignore: [<spn-object-id>]`.
-- **Filter rules** (`includeServicePrincipalsFilter`) — MVP treats
+- **Filter rules** (`servicePrincipalFilter`) — MVP treats
   a filter as "potentially covers everything"; emit a *note*
   finding rather than clearing the agent. V+1: evaluate the filter
   rule against the agent's attributes.
@@ -143,7 +143,40 @@ license state in MVP — read from `/subscribedSkus` is a V+1 item.
   level, etc.).
 - License detection via `/subscribedSkus`.
 - Dynamic membership evaluation for
-  `includeServicePrincipalsFilter`.
+  `servicePrincipalFilter`.
+
+## Status 2026-12-18: what was built
+
+Built for v0.4.0 (unreleased): the data layer (#32) and the rule `apl011_no_conditional_access`,
+checked against Microsoft's documentation the same day.
+
+Matches the plan:
+- A linked app is covered when an enabled policy lists its service principal in
+  `includeServicePrincipals` (or `ServicePrincipalsInMyTenant`) and does not exclude it.
+- The rule still fires without the Workload Identities Premium licence. Severity is low and the fix
+  text names the licence. Licence detection is still out of scope.
+- A policy that selects service principals by `servicePrincipalFilter` is not evaluated. An enforced
+  one turns the finding into `review_required` (confidence 0.5) instead of clearing the app.
+- Disabled policies are ignored.
+
+Differs from the plan:
+- Report-only policies are treated as not covering, with the same finding as no policy. There is no
+  separate report-only variant yet.
+- There is no tenant-level summary finding when the tenant has no policies. Each linked app gets its
+  own finding.
+- Only single-tenant application service principals are evaluated. Managed identities, multi-tenant
+  apps and agent identities are skipped with a reason. Agent identities stay a follow-up (see the
+  2026-12-17 revision below).
+- Unreadable or unparseable policy data is a skip, never a finding. The collector needs the optional
+  `Policy.Read.All` permission.
+
+Not built yet:
+- `agent.yaml` exclusions for break-glass service principals. `AgentSpec` has no `exclusions` field
+  today, so the "existing mechanism APL-010 uses" mentioned in the edge cases does not exist and
+  needs designing.
+- Everything under "Out of scope for v0.4.0".
+
+Decisions and sources are in `docs/ASSUMPTIONS.md` (G2 and R23).
 
 ## Revision 2026-12-17: Conditional Access now targets agents directly
 
