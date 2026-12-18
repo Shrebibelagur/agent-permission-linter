@@ -16,7 +16,7 @@
 | info | 0 | 0 |
 | **total** | **9** | **0** |
 
-Checks: 41 evaluated, 17 not evaluated; see [Not evaluated](#not-evaluated).
+Checks: 41 evaluated, 25 not evaluated; see [Not evaluated](#not-evaluated).
 
 ## Findings
 
@@ -140,6 +140,14 @@ Rotate this password credential on 'mail-triage' to one lasting at most 180 days
 | APL-010 | `managed` | not evaluated: missing auto-approve list (no autoApprove/alwaysAllow in config) |
 | APL-010 | `expired` | not evaluated: missing auto-approve list (no autoApprove/alwaysAllow in config) |
 | APL-010 | `longlived` | not evaluated: missing auto-approve list (no autoApprove/alwaysAllow in config) |
+| APL-011 | `mail / mail-triage (app-d19713)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
+| APL-011 | `calendar / calendar-reader (app-5a2788)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
+| APL-011 | `files / orphan-files (app-4e4e77)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
+| APL-011 | `custom / custom-scope (app-c35e54)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
+| APL-011 | `mailer / ownerless-mailer (app-bc4d8c)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
+| APL-011 | `managed / well-managed (app-3808a2)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
+| APL-011 | `expired / expired-secret (app-3ec66b)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
+| APL-011 | `longlived / long-lived-secret (app-1f47cd)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
 
 ## Assumptions and limits
 

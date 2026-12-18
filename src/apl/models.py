@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -238,6 +238,9 @@ class ConditionalAccessClientApplications(BaseModel):
     exclude_service_principals: list[str] = Field(
         default_factory=list, alias="excludeServicePrincipals"
     )
+    service_principal_filter: dict[str, Any] | None = Field(
+        default=None, alias="servicePrincipalFilter"
+    )
 
 
 class ConditionalAccessConditions(BaseModel):
@@ -274,6 +277,11 @@ class ConditionalAccessPolicy(BaseModel):
     @property
     def is_enforced(self) -> bool:
         return self.state == CA_STATE_ENABLED
+        
+    @property
+    def has_service_principal_filter(self) -> bool:
+        apps = self.conditions.client_applications
+        return apps is not None and apps.service_principal_filter is not None
 
 
 class Inventory(BaseModel):
