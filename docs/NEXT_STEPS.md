@@ -1,10 +1,10 @@
 # Next steps (resume here)
 
-Done: Phases 1-3 (mock), rules APL-001/002/004/005/006/007/010, scan CLI + reports, Entra collector (mock),
-R2 severity fix, classifier v2 (schema signals), APL-001 hardening. 998 tests (997 pass, 1 skipped), pushed to main.
+Done: Phases 1-3 (mock), rules APL-001/002/004/005/006/007/010/011/013, scan CLI + reports, Entra collector (mock),
+R2 severity fix, classifier v2 (schema signals), APL-001 hardening. 1064 pass, 1 skipped, pushed to main.
 
 Next, in this order:
-1. Live Entra test in the lab tenant (read-only app: Application.Read.All + Directory.Read.All,
+1. Live Entra test in the lab tenant (read-only app: Application.Read.All + Directory.Read.All + Policy.Read.All for APL-011,
    secret via Read-Host, never in a file, delete the secret/app afterwards).
 2. Rules APL-003, 009 (Entra data).
 3. Held-out set #4 from real MCP tool lists (blind, measure once). Sets #1-#3 are dev sets.
