@@ -4,6 +4,17 @@ All notable changes are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+- APL-011 (new rule): a linked Entra app's service principal has no enforced Conditional Access policy targeting it. Severity is low, because Conditional Access for workload identities needs a Workload Identities Premium licence. Report-only and disabled policies do not count, and a policy that includes `ServicePrincipalsInMyTenant` does. Multi-tenant apps, managed identities and agent identities are skipped, because this kind of policy does not cover them. If an enforced policy selects service principals by filter, the finding is `review_required`, because the filter is not evaluated. If the policies cannot be read, the check is skipped and never reported as a finding.
+- With `--entra`, the collector now also reads `/identity/conditionalAccess/policies`: one extra Graph call, needing the `Policy.Read.All` application permission. Without it, APL-011 is skipped for each app and the other rules are unaffected. With `--entra-mock`, add `identity.conditionalAccess.policies.json` to the mock folder to exercise the rule.
+
+### Developer
+- `src/apl/rules/apl011_no_conditional_access.py` (new): APL-011 rule module.
+- `ConditionalAccessPolicy` models in `src/apl/models.py`, and `Inventory.conditional_access_policies` (None = not collected, empty list = Graph returned no policies).
+- 1064 tests, 1 skipped.
+
 ## 0.3.1 - 2026-12-17
 
 ### Changed

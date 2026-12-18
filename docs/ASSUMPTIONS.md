@@ -726,6 +726,25 @@ silently. Tools that are unclassified or have confidence ≤ 0.5 never support a
   **Marker.** Like `--show-ids`, the report says so itself, to `--out` and stdout alike: a first line
   in md, a top-level `contains_real_urls: true` in json (absent otherwise), and a warning
   notification plus `containsRealUrls` in sarif. With both flags, both markers print.
+- **R23 [HEURISTIC] APL-011 scope and verdicts.** A linked app counts as covered when an enforced
+  (`state: enabled`) Conditional Access policy lists its service principal id in
+  `conditions.clientApplications.includeServicePrincipals`, or lists `ServicePrincipalsInMyTenant`,
+  and does not list it in `excludeServicePrincipals`. Ids are compared case-insensitively.
+  Report-only and disabled policies do not count. Policies reached through a group do not count,
+  because Microsoft documents that they are not enforced for a service principal. Only single-tenant
+  application service principals are evaluated (an application object in this tenant and
+  `servicePrincipalType` of `Application`). Managed identities, multi-tenant apps and agent
+  identities are skipped with a reason, because Conditional Access for workload identities does not
+  cover them. The multi-tenant limit comes from a Microsoft Tech Community thread, not the docs, so
+  treat it as likely and not confirmed. Agent identities have their own Conditional Access
+  assignment type, which is a follow-up. Severity is low and confidence 0.8, because the policy
+  needs a Workload Identities Premium licence, so a tenant may be unable to close the gap. A policy
+  that selects service principals by `servicePrincipalFilter` is not evaluated: if one is enforced,
+  the finding is review_required at confidence 0.5. A matching policy is not proof of an effective
+  control, since it may only block on risk or location. Unreadable or unparseable policy data is a
+  skip, never a finding. Sources:
+  https://learn.microsoft.com/en-us/entra/identity/conditional-access/workload-identity ,
+  https://learn.microsoft.com/en-us/graph/api/resources/conditionalaccessclientapplications?view=graph-rest-1.0
 - **R7 [CLIENT] auto-approve lists (APL-010).** Cline: `autoApprove` (array) on each server —
   **verified** in docs examples. The docs say "Limit `autoApprove` to safe tools"; reading it as
   "tool names run without asking" is our inference. Source:
@@ -759,9 +778,10 @@ tests use responses shaped from the docs' examples, so live behaviour itself is 
   which only sign-in activity needs (G8), so it was removed. Least privilege for what we call:
   `Application.Read.All` (applications, service principals, owners, appRoleAssignments) plus
   `Directory.Read.All` (`oauth2PermissionGrants`, for which it is the least-privileged permission
-  listed). Env vars are `TENANT_ID`, `CLIENT_ID`, `CLIENT_SECRET`, replacing the `APL_`-prefixed
+  listed). Optional: `Policy.Read.All` (`/identity/conditionalAccess/policies`, for APL-011 only; Microsoft lists it as the least-privileged application permission for that call; without it Graph answers 403 and APL-011 is skipped). Env vars are `TENANT_ID`, `CLIENT_ID`, `CLIENT_SECRET`, replacing the `APL_`-prefixed
   names. Sources: https://learn.microsoft.com/en-us/graph/api/application-list?view=graph-rest-1.0 ,
-  https://learn.microsoft.com/en-us/graph/api/oauth2permissiongrant-list?view=graph-rest-1.0
+  https://learn.microsoft.com/en-us/graph/api/oauth2permissiongrant-list?view=graph-rest-1.0 ,
+  https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-list-policies?view=graph-rest-1.0
 - **G3 [SPEC] Applications and service principals — verified.** `GET /applications`,
   `GET /servicePrincipals`. `id` is the object id; `appId` is the client id, which is what configs
   hold. `passwordCredentials[]` and `keyCredentials[]` both have `keyId` and `endDateTime`.

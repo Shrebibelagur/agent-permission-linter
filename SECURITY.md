@@ -92,8 +92,9 @@ Out of scope:
 **Protects:**
 
 - **Your tenant from the scanner.** Read-only by design. There is no `apply` command. Entra access
-  is optional, uses an app with `Application.Read.All` and `Directory.Read.All` only, and the HTTP
-  client refuses anything but `GET https://graph.microsoft.com/...`.
+  is optional, uses an app with `Application.Read.All` and `Directory.Read.All` (plus
+  `Policy.Read.All` if you want APL-011; all read-only), and the HTTP client refuses anything but
+  `GET https://graph.microsoft.com/...`.
 - **Your machine from the servers it inspects.** `apl` never launches or contacts an MCP server.
   `--connect` is refused with exit code 2. Tool lists are read from saved files.
 - **Secrets in its output.** Secrets are removed as `[REDACTED]` at parse time and again on every
