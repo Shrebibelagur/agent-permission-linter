@@ -151,6 +151,7 @@ def tenant(app_owners, sp_owners):
         "/applications/o/owners": owners(app_owners),
         "/servicePrincipals/s/owners": owners(sp_owners),
         "/servicePrincipals/s/appRoleAssignments": (200, {"value": []}),
+        "/identity/conditionalAccess/policies": (200, {"value": []}),
     }
 
     def handler(request):

@@ -179,6 +179,7 @@ def tenant():
                 {"appRoleId": "role-x", "resourceId": "sp-graph", "deletedDateTime": "2026-01-01"},
             ]
         },
+        "/identity/conditionalAccess/policies": {"value": []},
     }
 
 
@@ -212,7 +213,12 @@ def test_collect_keeps_expiry_and_no_credential_material():
 def test_collect_only_fetches_relationships_for_requested_apps():
     client, calls = graph(tenant())
     assert collect_entra(client, ["no-such-app"]).apps == {}
-    assert calls == ["/applications", "/servicePrincipals", "/oauth2PermissionGrants"]
+    assert calls == [
+        "/applications",
+        "/servicePrincipals",
+        "/oauth2PermissionGrants",
+        "/identity/conditionalAccess/policies",
+    ]
 
 
 def test_app_from_another_tenant_has_a_service_principal_only():
