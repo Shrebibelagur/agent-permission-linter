@@ -12,11 +12,11 @@
 | critical | 0 | 0 |
 | high | 3 | 0 |
 | medium | 6 | 0 |
-| low | 0 | 0 |
+| low | 3 | 0 |
 | info | 0 | 0 |
-| **total** | **9** | **0** |
+| **total** | **12** | **0** |
 
-Checks: 41 evaluated, 25 not evaluated; see [Not evaluated](#not-evaluated).
+Checks: 49 evaluated, 17 not evaluated; see [Not evaluated](#not-evaluated).
 
 ## Findings
 
@@ -31,6 +31,9 @@ Checks: 41 evaluated, 25 not evaluated; see [Not evaluated](#not-evaluated).
 | `APL-005:30fece539a48` | medium | violation | 0.95 | `longlived / long-lived-secret (app-1f47cd) / key-cred-16a253` | Credential lifetime over 365 days |
 | `APL-005:1c06a33bb6c3` | medium | violation | 0.80 | `longlived / long-lived-secret (app-1f47cd) / password-cred-b9b7b0` | Credential has no expiry |
 | `APL-005:5d44e80eff2b` | medium | violation | 0.95 | `mail / mail-triage (app-d19713) / password-cred-3b4e1f` | Expired credential still present |
+| `APL-011:0f68447dba02` | low | violation | 0.80 | `longlived / long-lived-secret (app-1f47cd)` | No enforced Conditional Access policy targets this service principal |
+| `APL-011:76e9cf6bc14b` | low | violation | 0.80 | `mail / mail-triage (app-d19713)` | No enforced Conditional Access policy targets this service principal |
+| `APL-011:f5917b6a9d70` | low | violation | 0.80 | `mailer / ownerless-mailer (app-bc4d8c)` | No enforced Conditional Access policy targets this service principal |
 
 ## Fixes
 
@@ -69,7 +72,7 @@ Remove Mail.Send from 'ownerless-mailer' if the agent does not need it, or add '
 Assign an owner to 'orphan-files' in Entra, or remove the app from 'files' if nobody is responsible for it.
 
 - Confidence 0.95: Graph owner lists read directly; none on the application or service principal
-- Granted: ; required: at least one accountable owner
+- Required: at least one accountable owner
 - Evidence: `entra-mock` `/applications/app-1e4ece/owners`: Graph returned no owners
 - Evidence: `entra-mock` `/servicePrincipals/sp-6f8572/owners`: Graph returned no owners
 - Suggested mapping: [NHI1:2025 Improper Offboarding](https://owasp.org/www-project-non-human-identities-top-10/2025/1-improper-offboarding/)
@@ -119,6 +122,33 @@ Rotate this password credential on 'mail-triage' to one lasting at most 180 days
 - Evidence: `entra-mock` `/applications/app-7505e3/passwordCredentials`: expired 2025-01-01
 - Suggested mapping: [NHI7:2025 Long-Lived Secrets](https://owasp.org/www-project-non-human-identities-top-10/2025/7-long-lived-secrets/)
 
+### APL-011:0f68447dba02: longlived / long-lived-secret (app-1f47cd)
+
+Add a Conditional Access policy for workload identities that targets 'long-lived-secret' directly (for example by location or risk, with grant control Block). This needs a Workload Identities Premium licence; without one, record why the app has no such control.
+
+- Confidence 0.80: all Conditional Access policies were read; none enforced one targets this app
+- Required: an enforced Conditional Access policy that targets this service principal
+- Evidence: `entra-mock` `/identity/conditionalAccess/policies`: no enforced policy targets this service principal
+- Suggested mapping: [ASI03 Identity &amp; Privilege Abuse](https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/)
+
+### APL-011:76e9cf6bc14b: mail / mail-triage (app-d19713)
+
+Add a Conditional Access policy for workload identities that targets 'mail-triage' directly (for example by location or risk, with grant control Block). This needs a Workload Identities Premium licence; without one, record why the app has no such control.
+
+- Confidence 0.80: all Conditional Access policies were read; none enforced one targets this app
+- Required: an enforced Conditional Access policy that targets this service principal
+- Evidence: `entra-mock` `/identity/conditionalAccess/policies`: no enforced policy targets this service principal
+- Suggested mapping: [ASI03 Identity &amp; Privilege Abuse](https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/)
+
+### APL-011:f5917b6a9d70: mailer / ownerless-mailer (app-bc4d8c)
+
+Add a Conditional Access policy for workload identities that targets 'ownerless-mailer' directly (for example by location or risk, with grant control Block). This needs a Workload Identities Premium licence; without one, record why the app has no such control.
+
+- Confidence 0.80: all Conditional Access policies were read; none enforced one targets this app
+- Required: an enforced Conditional Access policy that targets this service principal
+- Evidence: `entra-mock` `/identity/conditionalAccess/policies`: no enforced policy targets this service principal
+- Suggested mapping: [ASI03 Identity &amp; Privilege Abuse](https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/)
+
 ## Not evaluated
 
 | Rule | Subject | Reason |
@@ -140,14 +170,6 @@ Rotate this password credential on 'mail-triage' to one lasting at most 180 days
 | APL-010 | `managed` | not evaluated: missing auto-approve list (no autoApprove/alwaysAllow in config) |
 | APL-010 | `expired` | not evaluated: missing auto-approve list (no autoApprove/alwaysAllow in config) |
 | APL-010 | `longlived` | not evaluated: missing auto-approve list (no autoApprove/alwaysAllow in config) |
-| APL-011 | `mail / mail-triage (app-d19713)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
-| APL-011 | `calendar / calendar-reader (app-5a2788)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
-| APL-011 | `files / orphan-files (app-4e4e77)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
-| APL-011 | `custom / custom-scope (app-c35e54)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
-| APL-011 | `mailer / ownerless-mailer (app-bc4d8c)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
-| APL-011 | `managed / well-managed (app-3808a2)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
-| APL-011 | `expired / expired-secret (app-3ec66b)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
-| APL-011 | `longlived / long-lived-secret (app-1f47cd)` | not evaluated: missing Conditional Access policies (Graph refused the request or returned data this scan could not read; needs Policy.Read.All) |
 
 ## Assumptions and limits
 

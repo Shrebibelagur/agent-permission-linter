@@ -12,7 +12,7 @@ from apl.scan import run_scan
 
 FORMAT = re.compile(r"^[\w-]+ / [\w-]+ \(app-[0-9a-f]{6}\)( / \S+)*$")
 MAIL_APP = "a1a1a1a1-0000-4000-8000-000000000001"
-LINKED_RULES = {"APL-001", "APL-004", "APL-005", "APL-006"}
+LINKED_RULES = {"APL-001", "APL-004", "APL-005", "APL-006", "APL-011"}
 
 
 @pytest.fixture

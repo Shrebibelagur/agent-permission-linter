@@ -100,10 +100,14 @@ def render_markdown(report: ScanReport) -> str:
     for f in findings:
         out += [f"### {_esc(f.id)}: {_esc(f.subject)}", "", _esc(f.fix), ""]
         out.append(f"- Confidence {f.confidence:.2f}: {_esc(f.confidence_reason)}")
-        if f.granted or f.required:
+        if f.granted and f.required:
             out.append(
                 f"- Granted: {_esc(', '.join(f.granted))}; required: {_esc(', '.join(f.required))}"
             )
+        elif f.required:
+            out.append(f"- Required: {_esc(', '.join(f.required))}")
+        elif f.granted:
+            out.append(f"- Granted: {_esc(', '.join(f.granted))}")
         for e in f.evidence:
             where = _code(display_path(e.source)) + (f" {_code(e.pointer)}" if e.pointer else "")
             out.append(f"- Evidence: {where}" + (f": {_esc(e.note)}" if e.note else ""))
