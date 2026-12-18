@@ -6,8 +6,8 @@ from apl.models import ConditionalAccessPolicy, CredentialKind, EntraApp, Severi
 from apl.rules.apl011_no_conditional_access import check
 
 APP_ID = "a1a1a1a1-0000-4000-8000-000000000001"
-SP_ID = "00000000-0000-0000-0000-0000000000aa"
-OTHER_SP_ID = "00000000-0000-0000-0000-0000000000bb"
+SP_ID = "a2a2a2a2-0000-4000-8000-000000000002"
+OTHER_SP_ID = "a3a3a3a3-0000-4000-8000-000000000003"
 REPORT_ONLY = "enabledForReportingButNotEnforced"
 SP_FILTER = {"mode": "include", "rule": "attribute match"}
 SUBJECT = f"mail / agent ({pseudonym('app', APP_ID)})"
