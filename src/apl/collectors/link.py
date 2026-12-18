@@ -80,6 +80,9 @@ def _link(cred: CredentialRef, app: EntraApp, source: str) -> CredentialRef:
 def link_entra(inv: Inventory, snapshot: EntraSnapshot) -> None:
     """Mutates `inv`. Credentials are frozen, so each linked one is replaced."""
     inv.entra_source = snapshot.source
+    inv.entra_source = snapshot.source
+    inv.conditional_access_policies = snapshot.conditional_access_policies
+    declared = _declared(inv)
     declared = _declared(inv)
     notes: list[str] = []
     for srv in inv.servers:

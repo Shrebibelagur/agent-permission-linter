@@ -217,6 +217,65 @@ class AgentSpec(BaseModel):
     servers: list[ServerPurpose] = Field(default_factory=list)
 
 
+# Graph conditionalAccessPolicy.state values we care about.
+CA_STATE_ENABLED = "enabled"
+CA_STATE_REPORT_ONLY = "enabledForReportingButNotEnforced"
+
+
+class ConditionalAccessClientApplications(BaseModel):
+    """Which service principals a CA policy targets (`conditions.clientApplications`)."""
+
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+
+    # None = CA policies were not collected; [] = Graph returned none. Rule input only.
+    conditional_access_policies: list[ConditionalAccessPolicy] | None = Field(
+        default=None, exclude=True
+    )
+
+    include_service_principals: list[str] = Field(
+        default_factory=list, alias="includeServicePrincipals"
+    )
+    exclude_service_principals: list[str] = Field(
+        default_factory=list, alias="excludeServicePrincipals"
+    )
+
+
+class ConditionalAccessConditions(BaseModel):
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+
+    client_applications: ConditionalAccessClientApplications | None = Field(
+        default=None, alias="clientApplications"
+    )
+
+
+class ConditionalAccessGrantControls(BaseModel):
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+
+    operator: str | None = None
+    built_in_controls: list[str] = Field(default_factory=list, alias="builtInControls")
+
+
+class ConditionalAccessPolicy(BaseModel):
+    """A Conditional Access policy as read from Graph. Parses raw Graph JSON.
+
+    extra="ignore" (not "forbid" like AgentSpec): this is live API data, not user-authored YAML.
+    """
+
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+
+    id: str
+    display_name: str = Field(alias="displayName")
+    state: str
+    conditions: ConditionalAccessConditions = Field(default_factory=ConditionalAccessConditions)
+    grant_controls: ConditionalAccessGrantControls | None = Field(
+        default=None, alias="grantControls"
+    )
+
+    @property
+    def is_enforced(self) -> bool:
+        return self.state == CA_STATE_ENABLED
+
+
 class Inventory(BaseModel):
     """Phase-1 output: everything known about an agent before rules run."""
 
@@ -225,6 +284,10 @@ class Inventory(BaseModel):
     generated_at: datetime
     warnings: list[str] = Field(default_factory=list)
     entra_source: Literal["live", "mock"] | None = None  # None = no Entra data in this scan
+    # None = CA policies were not collected; [] = Graph returned none. Rule input only.
+    conditional_access_policies: list[ConditionalAccessPolicy] | None = Field(
+        default=None, exclude=True
+    )
 
 
 class MappingRef(BaseModel):

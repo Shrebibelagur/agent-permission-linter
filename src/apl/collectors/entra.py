@@ -22,7 +22,7 @@ import httpx
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
 from apl import idmask
-from apl.models import CredentialExpiry, EntraApp
+from apl.models import ConditionalAccessPolicy, CredentialExpiry, EntraApp
 from apl.redact import install_log_scrub, redact, remember_secret, remove_secrets, scrub
 
 install_log_scrub()  # httpx logs full URLs: the token endpoint holds the tenant id
@@ -43,6 +43,7 @@ MAX_TEXT = 200  # display names and scope values are tenant-controlled
 # Well-known appId of Microsoft Graph. Names are never trusted to identify a resource.
 GRAPH_APP_ID = "00000003-0000-0000-c000-000000000000"
 NO_SPECIFIC_ROLE = "00000000-0000-0000-0000-000000000000"
+CA_POLICIES_PATH = "/identity/conditionalAccess/policies"
 
 _TENANT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.\-]*$")  # GUID or domain name; goes into a URL
 _ERROR_CODE = re.compile(r"^[a-z_]{1,64}$")
@@ -273,6 +274,9 @@ def _page(resp: httpx.Response, path: str) -> dict[str, Any]:
 class EntraSnapshot(BaseModel):
     source: Literal["live", "mock"]
     apps: dict[str, EntraApp] = Field(default_factory=dict)
+    # None = not collected; [] = Graph returned no policies. Never a silently shorter list.
+    conditional_access_policies: list[ConditionalAccessPolicy] | None = None
+    conditional_access_gap: str | None = None  # why the list above is None
 
 
 def _text(value: Any) -> str:
@@ -382,6 +386,26 @@ def _add_delegated(
     entry.delegated_per_user = sorted(per_user)
 
 
+def _conditional_access(
+    client: GraphClient,
+) -> tuple[list[ConditionalAccessPolicy] | None, str | None]:
+    """(policies, gap). Tenant-wide, one read. A policy we cannot parse means coverage cannot be
+    proved, so the whole list is unknown rather than missing that policy."""
+    try:
+        raw = client.get_all(CA_POLICIES_PATH)
+    except GraphUnreadable:
+        return None, "Conditional Access policies unreadable: needs Policy.Read.All"
+    policies: list[ConditionalAccessPolicy] = []
+    for item in raw:
+        try:
+            policy = ConditionalAccessPolicy.model_validate(item)
+        except ValidationError:  # the message echoes the input, so it is never surfaced
+            return None, "a Conditional Access policy could not be parsed"
+        policy.display_name = _text(policy.display_name)  # tenant-controlled text
+        policies.append(policy)
+    return policies, None
+
+
 def collect_entra(
     client: GraphClient,
     app_ids: Iterable[str] | None = None,
@@ -426,6 +450,9 @@ def collect_entra(
             _add_delegated(entry, str(sp["id"]), grants, sp_by_id)
         entry.owner_ids = _owners(client, *owner_paths)
         snapshot.apps[app_id] = entry
+    snapshot.conditional_access_policies, snapshot.conditional_access_gap = _conditional_access(
+        client
+    )
     return snapshot
 
 
