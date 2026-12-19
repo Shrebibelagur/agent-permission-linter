@@ -14,6 +14,7 @@ from apl.rules import (
     apl011_no_conditional_access,
     apl013_unreviewed_admin_consent,
 )
+from apl.rules.signin_evidence import add_sign_in_evidence
 
 RULES = [
     apl001_overscoped,
@@ -32,4 +33,5 @@ def run_rules(inv: Inventory) -> RuleResult:
     out = RuleResult()
     for rule in RULES:
         out.extend(rule.check(inv))
+    add_sign_in_evidence(inv, out)
     return out

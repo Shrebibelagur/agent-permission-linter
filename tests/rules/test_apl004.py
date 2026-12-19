@@ -155,7 +155,7 @@ def tenant(app_owners, sp_owners):
     }
 
     def handler(request):
-        status, body = routes[request.url.raw_path.decode().removeprefix("/v1.0")]
+        status, body = routes.get(request.url.raw_path.decode().removeprefix("/v1.0"), (404, {}))
         return httpx.Response(status, json=body)
 
     return GraphClient(lambda: "t", httpx.MockTransport(handler), sleep=lambda s: None)

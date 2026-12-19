@@ -130,6 +130,21 @@ class CredentialExpiry(BaseModel):
     pointer: str | None = None
 
 
+class SignInActivity(BaseModel):
+    """Last sign-in times Graph reported for one service principal. EVIDENCE only, never a verdict.
+
+    Microsoft does not document how far back this data goes (ASSUMPTIONS G8), so an empty value
+    means "no sign-in found in data of unknown range", never "unused" or "safe to delete".
+    """
+
+    record_found: bool = True  # False: Graph answered but had no record for this app
+    last_any: datetime | None = None
+    delegated_client: datetime | None = None
+    delegated_resource: datetime | None = None
+    app_client: datetime | None = None
+    app_resource: datetime | None = None
+
+
 class EntraApp(BaseModel):
     """One app as linked to a scan. Keyed by appId (client id), never by object id."""
 
@@ -145,6 +160,9 @@ class EntraApp(BaseModel):
     delegated_all_principals: list[str] = Field(default_factory=list)  # admin consent, all users
     delegated_per_user: list[str] = Field(default_factory=list)  # consent for specific users
     application_permissions: list[str] = Field(default_factory=list)
+    # Evidence only, never a verdict. None = not read; `sign_in_gap` says why.
+    sign_in: SignInActivity | None = None
+    sign_in_gap: str | None = None
 
     def granted_scopes(self) -> list[str]:
         return sorted(
@@ -326,6 +344,8 @@ class Finding(BaseModel):
     confidence: float
     confidence_reason: str
     suggested_mappings: list[MappingRef] = Field(default_factory=list)
+    # Linked apps this finding is about. Lets a report attach evidence; never dumped.
+    entra_app_ids: list[str] = Field(default_factory=list, exclude=True)
 
 
 class RuleSkip(BaseModel):

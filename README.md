@@ -137,6 +137,7 @@ Graph-shaped fixtures, not a real tenant**, so try it in a lab tenant first.
    | `Application.Read.All` | Application | applications, service principals, owners, app role assignments |
    | `Directory.Read.All` | Application | `oauth2PermissionGrants` (delegated consents); least privilege for that call |
    | `Policy.Read.All` | Application | optional: Conditional Access policies, for APL-011 only; without it that rule is skipped |
+   | `AuditLog.Read.All` | Application | optional: last sign-in time per app, shown as evidence only (beta API); without it that evidence says "no data" |
 
    Remove the default delegated `User.Read`; the scanner does not use it. Then **Grant admin
    consent**. Do not add any `ReadWrite` permission: `apl` never writes.
