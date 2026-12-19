@@ -782,6 +782,8 @@ tests use responses shaped from the docs' examples, so live behaviour itself is 
   names. Sources: https://learn.microsoft.com/en-us/graph/api/application-list?view=graph-rest-1.0 ,
   https://learn.microsoft.com/en-us/graph/api/oauth2permissiongrant-list?view=graph-rest-1.0 ,
   https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-list-policies?view=graph-rest-1.0
+  Update 2026-12-19: `AuditLog.Read.All` is optional again. apl reads last sign-in as evidence
+  (G8); without the permission that evidence says "no data" and the scan carries on.
 - **G3 [SPEC] Applications and service principals — verified.** `GET /applications`,
   `GET /servicePrincipals`. `id` is the object id; `appId` is the client id, which is what configs
   hold. `passwordCredentials[]` and `keyCredentials[]` both have `keyId` and `endDateTime`.
@@ -824,10 +826,20 @@ tests use responses shaped from the docs' examples, so live behaviour itself is 
   rather than retrying early. Paging keeps the last good `nextLink` on retry, as the docs advise.
   Sources: https://learn.microsoft.com/en-us/graph/paging ,
   https://learn.microsoft.com/en-us/graph/throttling
-- **G8 [SPEC] Sign-in activity — unverified, not collected.** Search snippets show beta
-  `GET /reports/servicePrincipalSignInActivities` needing `AuditLog.Read.All`. It was optional, is
-  beta only, and no rule uses it, so it is left out. The page itself was not read.
-  Source: https://learn.microsoft.com/en-us/graph/api/reportroot-list-serviceprincipalsigninactivities?view=graph-rest-beta
+- **G8 [SPEC] Sign-in activity: read as evidence only (beta).** For each linked app apl reads
+  `GET /beta/reports/servicePrincipalSignInActivities?$filter=appId eq '<appId>'`, which needs
+  `AuditLog.Read.All` (Microsoft's least privileged permission for it). Verified from the
+  Microsoft Learn list and get pages (read 2026-12-19): beta only; global cloud only; the
+  properties are `lastSignInActivity`, `delegatedClientSignInActivity`,
+  `delegatedResourceSignInActivity`, `applicationAuthenticationClientSignInActivity` and
+  `applicationAuthenticationResourceSignInActivity`, each with `lastSignInDateTime`. NOT
+  documented on those pages: a licence requirement, how far back the data goes, or paging.
+  So reports say the range is not documented, and an empty answer is worded "no data" or
+  "none found", never "unused" or "safe to delete". Not yet tested against a real tenant: a
+  403, a 404, an error, a changed shape or an unparsable date all become "no data" with a
+  reason, never a finding. No rule uses it and it changes no severity, status or confidence.
+  Entra raw sign-in logs are kept 7 days (Free) or 30 days (P1/P2); whether this report
+  reaches further is unverified (lab tenant, docs/NEXT_STEPS.md item 1).
 - **G9 [HEURISTIC] Trust.** Graph responses are tenant-controlled data. Display names and scope
   values are redacted and truncated on ingest. A resource counts as Graph only by the well-known
   appId `00000003-0000-0000-c000-000000000000`, never by name; other APIs' scopes become

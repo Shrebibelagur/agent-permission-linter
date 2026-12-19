@@ -22,7 +22,7 @@ import httpx
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
 from apl import idmask
-from apl.models import ConditionalAccessPolicy, CredentialExpiry, EntraApp
+from apl.models import ConditionalAccessPolicy, CredentialExpiry, EntraApp, SignInActivity
 from apl.redact import install_log_scrub, redact, remember_secret, remove_secrets, scrub
 
 install_log_scrub()  # httpx logs full URLs: the token endpoint holds the tenant id
@@ -44,10 +44,18 @@ MAX_TEXT = 200  # display names and scope values are tenant-controlled
 GRAPH_APP_ID = "00000003-0000-0000-c000-000000000000"
 NO_SPECIFIC_ROLE = "00000000-0000-0000-0000-000000000000"
 CA_POLICIES_PATH = "/identity/conditionalAccess/policies"
+# Beta only and optional (ASSUMPTIONS G8): evidence, never a verdict.
+GRAPH_BETA = f"https://{GRAPH_HOST}/beta"
+SIGN_IN_PATH = "/reports/servicePrincipalSignInActivities"
+SIGN_IN_UNREADABLE = (
+    "sign-in activity not read: Graph did not return it; optional, needs AuditLog.Read.All"
+)
 
 _TENANT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.\-]*$")  # GUID or domain name; goes into a URL
 _ERROR_CODE = re.compile(r"^[a-z_]{1,64}$")
 _FIXTURE_NAME = re.compile(r"^[A-Za-z0-9_.\-]+$")
+_GUID = re.compile(r"^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$")
+_FILTER_APP = re.compile(r"appId eq '([0-9A-Fa-f\-]{36})'")
 _DATE = TypeAdapter(datetime)
 
 
@@ -117,7 +125,10 @@ class FixtureTransport(httpx.BaseTransport):
         self._root = root
 
     def handle_request(self, request: httpx.Request) -> httpx.Response:
-        name = request.url.path.removeprefix("/v1.0/").replace("/", ".")
+        name = request.url.path.removeprefix("/v1.0/").removeprefix("/beta/").replace("/", ".")
+        by_app = _FILTER_APP.fullmatch(request.url.params.get("$filter", ""))
+        if by_app:  # a filtered read gets its own fixture: ...reports.<name>.<appId>.json
+            name += f".{by_app[1]}"
         token = request.url.params.get("$skiptoken")
         if token:
             name += f".{token}"
@@ -240,9 +251,9 @@ class GraphClient:
                 self._sleep(delay)
         raise EntraError(f"Graph HTTP {status} for {path}: gave up after {MAX_ATTEMPTS} attempts")
 
-    def get_all(self, path: str) -> list[dict[str, Any]]:
+    def get_all(self, path: str, base: str = GRAPH_BASE) -> list[dict[str, Any]]:
         """Every item of a collection, following `@odata.nextLink` verbatim until it is absent."""
-        url: str | None = f"{GRAPH_BASE}{path}"
+        url: str | None = f"{base}{path}"
         items: list[dict[str, Any]] = []
         seen: set[str] = set()
         while url is not None:
@@ -406,6 +417,65 @@ def _conditional_access(
     return policies, None
 
 
+def _when(block: Any) -> datetime | None:
+    if not isinstance(block, dict):
+        return None
+    raw = block.get("lastSignInDateTime")
+    if raw is None:
+        return None
+    when = _DATE.validate_python(raw)
+    return when if when.tzinfo else when.replace(tzinfo=UTC)
+
+
+def _sign_in(client: GraphClient, app_id: str) -> tuple[SignInActivity | None, str | None]:
+    """Last sign-in evidence for one app. Beta API and optional permission: any failure is
+    "no data" with a reason, never a finding and never "no sign-ins"."""
+    if not _GUID.match(app_id):
+        return None, "sign-in activity not read: the app id is not a GUID"
+    # Quotes stay literal: a %27 right before the id would hide it from the log scrubber.
+    flt = quote(f"appId eq '{app_id}'", safe="'")
+    try:
+        rows = client.get_all(f"{SIGN_IN_PATH}?$filter={flt}", GRAPH_BETA)
+    except ReadOnlyViolation:
+        raise
+    except GraphUnreadable:
+        return None, SIGN_IN_UNREADABLE
+    except EntraError:
+        return None, "sign-in activity not read: Graph did not answer this beta request"
+    mine = [r for r in rows if str(r.get("appId", "")).lower() == app_id.lower()]
+    if not mine:
+        return SignInActivity(record_found=False), None
+    row = mine[0]
+    try:
+        return (
+            SignInActivity(
+                last_any=_when(row.get("lastSignInActivity")),
+                delegated_client=_when(row.get("delegatedClientSignInActivity")),
+                delegated_resource=_when(row.get("delegatedResourceSignInActivity")),
+                app_client=_when(row.get("applicationAuthenticationClientSignInActivity")),
+                app_resource=_when(row.get("applicationAuthenticationResourceSignInActivity")),
+            ),
+            None,
+        )
+    except ValidationError:  # its message echoes the input: never surfaced
+        return None, "sign-in activity could not be parsed"
+
+
+def _add_sign_ins(client: GraphClient, snapshot: EntraSnapshot) -> None:
+    """One filtered call per linked app. After a permission refusal the rest are skipped."""
+    refused: str | None = None
+    for key in sorted(snapshot.apps):
+        app = snapshot.apps[key]
+        if app.service_principal_id is None:
+            app.sign_in_gap = "sign-in activity not read: no enterprise application in this tenant"
+        elif refused is not None:
+            app.sign_in_gap = refused
+        else:
+            app.sign_in, app.sign_in_gap = _sign_in(client, app.app_id)
+            if app.sign_in_gap == SIGN_IN_UNREADABLE:
+                refused = SIGN_IN_UNREADABLE
+
+
 def collect_entra(
     client: GraphClient,
     app_ids: Iterable[str] | None = None,
@@ -453,6 +523,7 @@ def collect_entra(
     snapshot.conditional_access_policies, snapshot.conditional_access_gap = _conditional_access(
         client
     )
+    _add_sign_ins(client, snapshot)
     return snapshot
 
 

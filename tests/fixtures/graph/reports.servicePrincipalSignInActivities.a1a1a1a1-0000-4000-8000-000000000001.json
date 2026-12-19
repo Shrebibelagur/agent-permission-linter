@@ -1,0 +1,16 @@
+{
+  "value": [
+    {
+      "id": "demo",
+      "appId": "a1a1a1a1-0000-4000-8000-000000000001",
+      "lastSignInActivity": {
+        "lastSignInDateTime": "2026-11-02T10:00:00Z",
+        "lastSignInRequestId": "demo-request"
+      },
+      "applicationAuthenticationClientSignInActivity": {
+        "lastSignInDateTime": "2026-11-01T08:30:00Z",
+        "lastSignInRequestId": "demo-request"
+      }
+    }
+  ]
+}

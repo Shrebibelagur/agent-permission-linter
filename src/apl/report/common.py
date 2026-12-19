@@ -26,6 +26,11 @@ ENTRA_LIMITS = {
     "mock": "Entra data came from saved fixtures (--entra-mock), not a real tenant.",
     "live": "Entra data was read from Microsoft Graph during this scan (GET only).",
 }
+SIGN_IN_LIMIT = (
+    "Last sign-in is evidence, not a verdict: Microsoft does not document how far back the "
+    "data goes. Before removing an app, disable it, wait a full business cycle, then "
+    "delete. apl never changes or deletes anything."
+)
 
 
 class UnverifiedFormat(BaseModel):
@@ -113,6 +118,8 @@ def collect_limits(report: ScanReport) -> Limits:
     lim = Limits(parser_warnings=[display_path(w) for w in report.inventory.warnings])
     if report.inventory.entra_source:
         lim.standing.append(ENTRA_LIMITS[report.inventory.entra_source])
+        if any(a.sign_in is not None for s in report.inventory.servers for a in s.entra_apps):
+            lim.standing.append(SIGN_IN_LIMIT)
     if idmask.anonymising_names():
         lim.standing.append(FREE_TEXT_LIMIT)
     for srv in report.inventory.servers:

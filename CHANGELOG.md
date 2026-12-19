@@ -4,6 +4,19 @@ All notable changes are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+- Findings about a linked Entra app now show when that app last signed in, or "no data" and
+  why. It is evidence only: no rule uses it, and it never changes a severity, status or
+  confidence. It never says an app is unused or safe to delete. Microsoft does not document how
+  far back the data goes, so the report says so. Reports also carry a note to disable an app,
+  wait a full business cycle, then delete; apl itself never deletes anything.
+- It reads the beta `servicePrincipalSignInActivities` report, one call per linked app, and
+  needs the optional `AuditLog.Read.All` permission. Without it, or if Graph answers with an
+  error, the evidence says "no data" and the scan carries on. Not yet tested against a real
+  tenant.
+
 ## 0.4.0 - 2026-12-18
 
 ### Changed

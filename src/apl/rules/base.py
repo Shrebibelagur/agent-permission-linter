@@ -185,6 +185,7 @@ def make_finding(
         confidence=round(max(0.0, min(1.0, confidence)), 2),
         confidence_reason=_r(confidence_reason),
         suggested_mappings=list(mappings or []),
+        entra_app_ids=sorted({e.app.app_id for e in evidence or [] if e.app}),
     )
 
 
